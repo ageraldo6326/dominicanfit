@@ -56,7 +56,7 @@ final class SaveRoutine
 
         foreach ($validated['days'] as $dayIndex => $day) {
             if (! $day['is_rest'] && blank($day['items'] ?? [])) {
-                throw ValidationException::withMessages(["days.{$dayIndex}.items" => 'Agrega ejercicios o marca este día como descanso.']);
+                throw ValidationException::withMessages(["days.{$dayIndex}.items" => "El Día {$day['day_number']} necesita ejercicios o debe marcarse como descanso."]);
             }
             $exerciseIds = collect($day['items'] ?? [])->pluck('exercise_id');
             if ($exerciseIds->count() !== $exerciseIds->unique()->count()) {

@@ -360,10 +360,6 @@ class WeeklyRoutines extends Component
             $this->filters['muscle'] = '';
         }
 
-        $bodyPart = is_string($value) ? $value : '';
-        $bodyPartLabel = config('df_routines.filters.body_part.'.$bodyPart);
-        $this->routineDays[$this->selectedDay - 1]['muscles'] = $bodyPartLabel ? [$bodyPartLabel] : [];
-        $this->syncMusclesText();
         $this->dirty = true;
         $this->resetPage();
     }

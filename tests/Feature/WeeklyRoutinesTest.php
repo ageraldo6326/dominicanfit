@@ -131,7 +131,6 @@ class WeeklyRoutinesTest extends TestCase
     {
         Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
             ->set('filters.body_part', 'chest')
-            ->assertSet('routineDays.0.muscles', ['Pecho'])
             ->assertSet('filters.difficulty', 'beginner')
             ->assertSee('Pecs and serratus chest guide-2.png')
             ->assertSee('Pectoral Mayor')
@@ -143,6 +142,15 @@ class WeeklyRoutinesTest extends TestCase
             ->assertDontSee('Categoría')
             ->assertDontSee('Objetivo')
             ->assertDontSee('Músculos del día');
+    }
+
+    public function test_changing_body_part_does_not_replace_the_day_group_name(): void
+    {
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->set('filters.body_part', 'chest')
+            ->set('musclesText', 'Pecho y bíceps')
+            ->set('filters.body_part', 'back')
+            ->assertSet('musclesText', 'Pecho y bíceps');
     }
 
     public function test_new_routine_days_are_training_days_until_rest_is_enabled(): void
