@@ -24,9 +24,9 @@ final class SaveRoutine
             'name' => ['required', 'string', 'max:100'],
             'startDate' => ['required', 'date'],
             'endDate' => ['required', 'date', 'after_or_equal:startDate'],
-            'days' => ['required', 'array', 'list', 'min:1', 'max:366'],
+            'days' => ['required', 'array', 'list', 'size:7'],
             'days.*' => ['required', 'array:day_number,is_rest,muscles,items'],
-            'days.*.day_number' => ['required', 'integer', 'between:1,366', 'distinct'],
+            'days.*.day_number' => ['required', 'integer', 'between:1,7', 'distinct'],
             'days.*.is_rest' => ['required', 'boolean'],
             'days.*.muscles' => ['nullable', 'array', 'max:3'],
             'days.*.muscles.*' => ['string', 'max:60', 'distinct'],
@@ -49,9 +49,9 @@ final class SaveRoutine
             throw ValidationException::withMessages(['endDate' => 'La rutina no puede durar más de 366 días.']);
         }
         $dayNumbers = collect($validated['days'])->pluck('day_number')->sort()->values()->all();
-        $expectedDayNumbers = range(1, $duration);
+        $expectedDayNumbers = range(1, 7);
         if (array_diff($expectedDayNumbers, $dayNumbers) !== [] || array_diff($dayNumbers, $expectedDayNumbers) !== []) {
-            throw ValidationException::withMessages(['days' => "El plan debe incluir todos los días desde el Día 1 hasta el Día {$duration}."]);
+            throw ValidationException::withMessages(['days' => 'El plan debe incluir todos los días desde el Día 1 hasta el Día 7.']);
         }
 
         foreach ($validated['days'] as $dayIndex => $day) {

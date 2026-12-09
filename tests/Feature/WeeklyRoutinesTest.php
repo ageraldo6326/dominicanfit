@@ -45,6 +45,10 @@ class WeeklyRoutinesTest extends TestCase
                 ['day_number' => 1, 'is_rest' => false, 'muscles' => ['Espalda', 'Bíceps'], 'items' => [['exercise_id' => $this->rowExercise, 'sets' => 3, 'reps' => 8, 'rest_seconds' => 60]]],
                 ['day_number' => 2, 'is_rest' => true, 'muscles' => [], 'items' => []],
                 ['day_number' => 3, 'is_rest' => false, 'muscles' => ['Pecho', 'Tríceps'], 'items' => [['exercise_id' => $this->pushUpExercise, 'sets' => 3, 'reps' => 10, 'rest_seconds' => 45]]],
+                ['day_number' => 4, 'is_rest' => true, 'muscles' => [], 'items' => []],
+                ['day_number' => 5, 'is_rest' => true, 'muscles' => [], 'items' => []],
+                ['day_number' => 6, 'is_rest' => true, 'muscles' => [], 'items' => []],
+                ['day_number' => 7, 'is_rest' => true, 'muscles' => [], 'items' => []],
             ],
         ];
     }
@@ -65,13 +69,13 @@ class WeeklyRoutinesTest extends TestCase
 
         $this->assertSame('2026-12-10', $routine->start_date->toDateString());
         $this->assertSame('2026-12-12', $routine->end_date->toDateString());
-        $this->assertCount(3, $routine->days);
+        $this->assertCount(7, $routine->days);
         $this->assertTrue($routine->days->get(1)->is_rest);
         $this->assertSame(['Espalda', 'Bíceps'], $routine->days->first()->muscles);
         $this->assertSame(8, $routine->days->first()->exercises->first()->pivot->reps);
         $this->assertSame(12, $routine->days->first()->exercises->first()->pivot->reps_max);
         $this->assertSame(3, $routine->days->first()->exercises->first()->pivot->sets);
-        $this->assertSame(1, $routine->days->last()->exercises->count());
+        $this->assertSame(1, $routine->days->get(2)->exercises->count());
     }
 
     public function test_the_same_exercise_can_be_used_on_different_numbered_days(): void
@@ -82,7 +86,7 @@ class WeeklyRoutinesTest extends TestCase
         $routine = app(SaveRoutine::class)->handle($this->owner, $draft);
 
         $this->assertSame($this->rowExercise, $routine->days->first()->exercises->first()->id);
-        $this->assertSame($this->rowExercise, $routine->days->last()->exercises->first()->id);
+        $this->assertSame($this->rowExercise, $routine->days->get(2)->exercises->first()->id);
     }
 
     public function test_adding_an_exercise_uses_four_sets_and_an_eight_to_twelve_rep_range(): void
@@ -100,7 +104,7 @@ class WeeklyRoutinesTest extends TestCase
 
         Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
             ->call('viewRoutine', $routine->id)
-            ->assertViewHas('viewingRoutine', fn (Routine $viewed): bool => $viewed->id === $routine->id && $viewed->days->count() === 3)
+            ->assertViewHas('viewingRoutine', fn (Routine $viewed): bool => $viewed->id === $routine->id && $viewed->days->count() === 7)
             ->assertSee('Grupo: Espalda')
             ->call('editRoutine', $routine->id)
             ->assertSet('routineId', $routine->id)
