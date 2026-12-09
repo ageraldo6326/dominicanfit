@@ -89,7 +89,7 @@
         </section>
     @endif
 
-    <div class="sticky bottom-20 z-10 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"><button type="button" wire:click="save" wire:loading.attr="disabled" wire:target="save" class="w-full rounded-xl bg-[#6941e7] px-4 py-3 font-bold text-white shadow-sm disabled:opacity-60">Guardar rutina</button>@if($dirty)<button type="button" wire:click="requestDiscard" class="mt-2 w-full text-sm text-slate-600">Descartar cambios</button>@endif</div>
+    <div class="sticky bottom-20 z-10 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"><button type="button" wire:click="save" wire:loading.attr="disabled" wire:target="save" class="w-full rounded-xl bg-[#6941e7] px-4 py-3 font-bold text-white shadow-sm disabled:opacity-60">Guardar rutina</button>@if($dirty)<button type="button" wire:click="requestDiscard" class="mt-2 w-full text-sm text-slate-600">{{ $routineId ? 'Cancelar edición' : 'Cancelar creación' }}</button>@endif</div>
 
     @if($showNameModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true" aria-labelledby="routine-name-modal-title">

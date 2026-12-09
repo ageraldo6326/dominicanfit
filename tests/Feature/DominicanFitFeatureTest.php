@@ -97,6 +97,7 @@ test('a user can save both measurement methods on the same day', function () {
         ->set('method', 'gym')
         ->set('measuredOn', '2026-12-08')
         ->set('fatPercent', '23,4')
+        ->set('weight', '182')
         ->call('save')
         ->assertHasNoErrors();
 
@@ -109,6 +110,7 @@ test('a user can save both measurement methods on the same day', function () {
         ->assertHasNoErrors();
 
     expect($user->bodyFatMeasurements()->count())->toBe(2)
+        ->and((float) $user->bodyFatMeasurements()->where('method', 'gym')->first()->weight_value)->toBe(182.0)
         ->and((float) $user->bodyFatMeasurements()->where('method', 'weight')->first()->fat_percent)->toBe(25.0);
 });
 
@@ -136,6 +138,17 @@ test('weight measurements show their formula when creating and editing', functio
         ->call('open', null, null, $measurement->id)
         ->assertSee('Deurenberg para adultos')
         ->assertSee('deurenberg-1991-v1');
+});
+
+test('a user can delete an existing measurement from the editor', function () {
+    $user = User::factory()->create();
+    $measurement = BodyFatMeasurement::factory()->for($user)->create();
+
+    Livewire::actingAs($user)->test('measurementeditor')
+        ->call('open', null, null, $measurement->id)
+        ->call('remove');
+
+    expect(BodyFatMeasurement::find($measurement->id))->toBeNull();
 });
 
 test('measurement records are isolated between users', function () {
