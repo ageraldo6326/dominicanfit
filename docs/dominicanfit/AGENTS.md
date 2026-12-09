@@ -36,6 +36,7 @@ Si falta un archivo, localízalo antes de asumir que no existe. Informa qué par
 - Las confirmaciones y notificaciones de acciones deben usar una interfaz Livewire/Blade accesible y consistente, con modal explícito para aceptar o rechazar. No usar `window.confirm`, `window.alert`, `prompt` ni `wire:confirm` en la aplicación. Reutilizar el componente global de confirmación antes de crear otro diálogo.
 - This is a mobile first app, so it must look and be handle as a native mobile app, menu, simplicity, friendly, very close to the look and feel of a mobile app.
 - Es importante que la sensacion del usuario sea que esta en una aplicacion mobil, ya que esta app sera usada principalmente mediante celular, que sea simple, amigable, de facil uso, usando componentes UI proximos a los que se usan en una aplicacion nativa de aplicaciones nativas para celulares.
+- siempre sugiere un mensaje para los commits de los cambios
 
 ## Ejecución y continuidad
 

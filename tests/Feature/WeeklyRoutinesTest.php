@@ -92,6 +92,8 @@ class WeeklyRoutinesTest extends TestCase
     public function test_adding_an_exercise_uses_four_sets_and_an_eight_to_twelve_rep_range(): void
     {
         Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->call('toggleRest')
+            ->assertSet('routineDays.0.is_rest', false)
             ->call('add', $this->rowExercise)
             ->assertSet('routineDays.0.items.0.sets', 4)
             ->assertSet('routineDays.0.items.0.reps', 8)
@@ -130,6 +132,8 @@ class WeeklyRoutinesTest extends TestCase
     public function test_catalog_shows_the_selected_body_part_guide_without_the_muscle_entry_field(): void
     {
         Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->call('toggleRest')
+            ->assertSet('routineDays.0.is_rest', false)
             ->set('filters.body_part', 'chest')
             ->assertSet('filters.difficulty', 'beginner')
             ->assertSee('Pecs and serratus chest guide-2.png')
@@ -157,13 +161,13 @@ class WeeklyRoutinesTest extends TestCase
     {
         Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
             ->assertCount('routineDays', 7)
-            ->assertSet('routineDays.0.is_rest', false)
-            ->assertSet('routineDays.1.is_rest', false)
+            ->assertSet('routineDays.0.is_rest', true)
+            ->assertSet('routineDays.1.is_rest', true)
             ->call('selectDay', 2)
             ->call('toggleRest')
-            ->assertSet('routineDays.1.is_rest', true)
+            ->assertSet('routineDays.1.is_rest', false)
             ->call('toggleRest')
-            ->assertSet('routineDays.1.is_rest', false);
+            ->assertSet('routineDays.1.is_rest', true);
     }
 
     public function test_users_cannot_edit_or_delete_another_users_routine(): void

@@ -95,7 +95,7 @@ class WeeklyRoutines extends Component
             $day = $byNumber->get($dayNumber);
             $this->routineDays[] = [
                 'day_number' => $dayNumber,
-                'is_rest' => (bool) ($day['is_rest'] ?? false),
+                'is_rest' => (bool) ($day['is_rest'] ?? true),
                 'muscles' => $day['muscles'] ?? [],
                 'items' => $day['items'] ?? [],
             ];
