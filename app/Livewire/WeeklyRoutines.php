@@ -30,6 +30,8 @@ class WeeklyRoutines extends Component
 
     public bool $dirty = false;
 
+    public bool $showNameModal = false;
+
     public string $name = '';
 
     public string $startDate = '';
@@ -130,6 +132,7 @@ class WeeklyRoutines extends Component
         $this->resetValidation();
         $this->dirty = false;
         $this->viewingRoutineId = null;
+        $this->showNameModal = false;
     }
 
     public function newRoutine(): void
@@ -139,12 +142,14 @@ class WeeklyRoutines extends Component
         $this->routineVersion = null;
         $this->mode = 'new';
         $this->name = '';
+        $this->showNameModal = false;
         $this->startDate = $today->toDateString();
         $this->endDate = $today->addDays(29)->toDateString();
         $this->selectedDay = 1;
         $this->initializeRoutineDays();
         $this->dirty = true;
         $this->viewingRoutineId = null;
+        $this->showNameModal = false;
     }
 
     public function requestSelectDay(int $day): void
@@ -245,6 +250,12 @@ class WeeklyRoutines extends Component
 
     public function save(SaveRoutine $action): void
     {
+        if ($this->mode === 'new' && trim($this->name) === '') {
+            $this->showNameModal = true;
+
+            return;
+        }
+
         $routine = $action->handle(auth()->user(), [
             'routineId' => $this->routineId,
             'routineVersion' => $this->routineVersion,

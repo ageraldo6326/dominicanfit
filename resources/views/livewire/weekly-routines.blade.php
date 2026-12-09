@@ -52,7 +52,7 @@
     @php($currentDay = $routineDays[$selectedDay - 1] ?? ['is_rest' => false, 'muscles' => [], 'items' => []])
     <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="routine-editor-title">
         <div><p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-700">{{ $routineId ? 'Editar plan' : 'Crear plan' }}</p><h2 id="routine-editor-title" class="mt-1 text-xl font-extrabold">1. Define tu rutina</h2><p class="text-sm text-slate-600">Ponle un nombre y define cuánto tiempo estará activa.</p></div>
-        <div class="grid gap-3 sm:grid-cols-3"><label class="sm:col-span-3 text-sm font-bold">Nombre<input wire:model.live.debounce.250ms="name" maxlength="100" placeholder="Ej. Fuerza y músculo" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal"></label><label class="text-sm font-bold">Fecha de inicio<input type="date" wire:model.live="startDate" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal"></label><label class="text-sm font-bold">Fecha final<input type="date" wire:model.live="endDate" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal"></label><div class="flex items-end rounded-xl bg-slate-50 p-3 text-sm font-bold text-slate-700">{{ count($routineDays) }} días de plan</div></div>
+        <div class="grid gap-3 sm:grid-cols-3">@if($routineId)<label class="sm:col-span-3 text-sm font-bold">Nombre de la rutina<input wire:model.live.debounce.250ms="name" maxlength="100" placeholder="Ej. Fuerza y músculo" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal"></label>@endif<label class="text-sm font-bold">Fecha de inicio<input type="date" wire:model.live="startDate" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal"></label><label class="text-sm font-bold">Fecha final<input type="date" wire:model.live="endDate" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal"></label><div class="flex items-end rounded-xl bg-slate-50 p-3 text-sm font-bold text-slate-700">{{ count($routineDays) }} días de plan</div></div>
     </section>
 
     <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="day-editor-title">
@@ -86,4 +86,14 @@
     @endif
 
     <div class="sticky bottom-20 z-10 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"><button type="button" wire:click="save" wire:loading.attr="disabled" wire:target="save" class="w-full rounded-xl bg-[#6941e7] px-4 py-3 font-bold text-white shadow-sm disabled:opacity-60">Guardar rutina</button>@if($dirty)<button type="button" wire:click="requestDiscard" class="mt-2 w-full text-sm text-slate-600">Descartar cambios</button>@endif</div>
+
+    @if($showNameModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true" aria-labelledby="routine-name-modal-title">
+            <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+                <div class="flex items-start justify-between gap-4"><div><p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-700">Último paso</p><h2 id="routine-name-modal-title" class="mt-1 text-xl font-extrabold">Nombra tu rutina</h2><p class="mt-1 text-sm text-slate-600">Escribe un nombre para guardar este plan.</p></div><button type="button" wire:click="$set('showNameModal', false)" class="rounded-lg p-2 text-slate-500" aria-label="Cerrar">✕</button></div>
+                <label class="mt-5 block text-sm font-bold">Nombre de la rutina<input wire:model.live="name" maxlength="100" autofocus placeholder="Ej. Fuerza y músculo" class="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal"></label>
+                <div class="mt-5 flex gap-2"><button type="button" wire:click="$set('showNameModal', false)" class="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700">Cancelar</button><button type="button" wire:click="save" class="flex-1 rounded-xl bg-violet-700 px-4 py-3 text-sm font-bold text-white">Guardar</button></div>
+            </div>
+        </div>
+    @endif
 </div>

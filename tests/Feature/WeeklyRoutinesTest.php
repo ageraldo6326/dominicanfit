@@ -100,6 +100,17 @@ class WeeklyRoutinesTest extends TestCase
             ->assertSet('routineDays.0.items.0.reps_max', 12);
     }
 
+    public function test_new_routine_requests_its_name_only_when_saved(): void
+    {
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->call('save')
+            ->assertSet('showNameModal', true)
+            ->set('name', 'Rutina de prueba')
+            ->call('save')
+            ->assertSet('showNameModal', false)
+            ->assertSet('routineId', fn (?int $routineId): bool => $routineId !== null);
+    }
+
     public function test_saved_routine_can_be_viewed_edited_and_deleted(): void
     {
         $routine = app(SaveRoutine::class)->handle($this->owner, $this->draft());
