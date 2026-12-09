@@ -1,0 +1,29 @@
+{
+  "fecha_de_prueba": "2026-12-08",
+  "zona": "America/Santo_Domingo",
+  "perfil_base": {"birth_date":"1986-01-15","sex":"M","height_cm":175,"weight_unit":"lb"},
+  "instrucciones": "Aplicar los cambios de perfil de cada caso sobre el perfil base. El día predeterminado es fecha_de_prueba. Los casos son independientes.",
+  "calculos": [
+    {"id":"C01","method":"gym","fat_percent":"23,4","perfil":{"birth_date":null,"height_cm":null,"sex":null},"esperado":23.4},
+    {"id":"C02","method":"weight","weight_value":180,"weight_unit":"lb","esperado":25.0},
+    {"id":"C03","method":"weight","weight_value":81.65,"weight_unit":"kg","esperado":25.0},
+    {"id":"C04","method":"weight","weight_value":81.65,"weight_unit":"kg","perfil":{"sex":"F"},"esperado":35.8},
+    {"id":"C05","method":"weight","weight_value":180,"weight_unit":"lb","perfil":{"sex":null},"error":"perfil_incompleto"},
+    {"id":"C06","method":"weight","weight_value":180,"weight_unit":"kg","error":"fuera_de_rango"},
+    {"id":"C07","method":"gym","fat_percent":100,"error":"porcentaje_invalido"},
+    {"id":"C08","method":"gym","fat_percent":25,"measured_on":"2026-12-09","error":"fecha_futura"},
+    {"id":"C09","method":"weight","weight_value":180,"weight_unit":"lb","fat_percent":10,"esperado":25.0},
+    {"id":"C10","method":"weight","weight_value":180,"weight_unit":"lb","measured_on":"2026-01-14","edad_esperada":39,"esperado":24.8}
+  ],
+  "conversiones":[
+    {"pies":5,"pulgadas":5,"cm":165.10},
+    {"pies":6,"pulgadas":0,"cm":182.88},
+    {"pies":5,"pulgadas":12,"error":"pulgadas_invalidas"}
+  ],
+  "serie":[
+    {"measured_on":"2026-12-01","method":"gym","fat_percent":25.0,"cambio_pp":null},
+    {"measured_on":"2026-12-04","method":"weight","fat_percent":25.3,"cambio_pp":null},
+    {"measured_on":"2026-12-08","method":"gym","fat_percent":24.6,"cambio_pp":-0.4},
+    {"measured_on":"2026-12-08","method":"weight","fat_percent":25.0,"cambio_pp":-0.3}
+  ]
+}

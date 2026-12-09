@@ -1,0 +1,1 @@
+<a class="dfp-brand inline-flex items-center" href="{{ url('/') }}" aria-label="DominicanFit, inicio"><img alt="" src="{{ asset('dominicanfit/acceso/marca.svg') }}" width="39" height="36"><span>Dominican<b>Fit</b></span></a>

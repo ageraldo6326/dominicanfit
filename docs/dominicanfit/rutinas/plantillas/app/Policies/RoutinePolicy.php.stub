@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\{Routine, User};
+
+class RoutinePolicy
+{
+    public function view(User $user, Routine $routine): bool
+    {
+        return (string) $user->getKey() === (string) $routine->user_id;
+    }
+
+    public function update(User $user, Routine $routine): bool
+    {
+        return $this->view($user, $routine);
+    }
+}

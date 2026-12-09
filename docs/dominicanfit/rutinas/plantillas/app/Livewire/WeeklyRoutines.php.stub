@@ -1,0 +1,186 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Actions\Routines\SaveRoutineDay;
+use App\Models\{RepdbExercise, Routine, RoutineWeekday};
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class WeeklyRoutines extends Component
+{
+    use WithPagination;
+
+    #[Locked] public int $weekday = 1;
+    #[Locked] public int $dayVersion = 0;
+    #[Locked] public ?int $routineId = null;
+    #[Locked] public ?int $routineVersion = null;
+    #[Locked] public string $mode = 'new';
+    #[Locked] public bool $dirty = false;
+    public string $name = '';
+    public array $items = [];
+    public string $search = '';
+    public array $filters = [];
+    public bool $withoutExtra = false;
+    public ?int $detail = null;
+
+    public function boot(): void
+    {
+        abort_unless(auth()->check(), 403);
+    }
+
+    public function mount(): void
+    {
+        $this->selectDay(now('America/Santo_Domingo')->dayOfWeekIso);
+    }
+
+    private function mine()
+    {
+        return Routine::where('user_id', auth()->id());
+    }
+
+    private function loadDraft(?Routine $routine, string $mode): void
+    {
+        $this->resetValidation();
+        $this->mode = $mode;
+        $this->routineId = $routine?->id;
+        $this->routineVersion = $routine?->version;
+        $this->name = $routine?->name ?? '';
+        $this->items = $routine ? $routine->exercises->map(fn ($e) => [
+            'exercise_id' => $e->id, 'sets' => $e->pivot->sets, 'reps' => $e->pivot->reps,
+            'seconds' => $e->pivot->seconds, 'rest_seconds' => $e->pivot->rest_seconds,
+        ])->values()->all() : [];
+        $this->detail = null;
+        $this->dirty = false;
+    }
+
+    public function selectDay(int $day): void
+    {
+        abort_unless($day >= 1 && $day <= 7, 422);
+        $slot = RoutineWeekday::where('user_id', auth()->id())->where('weekday', (string) $day)->first();
+        $this->weekday = $day;
+        $this->dayVersion = $slot?->version ?? 0;
+        $this->loadDraft($slot?->routine_id ? $this->mine()->findOrFail($slot->routine_id) : null,
+            !$slot ? 'new' : ($slot->routine_id ? 'edit' : 'rest'));
+        $this->clearFilters();
+    }
+
+    public function choose(string $choice): void
+    {
+        if (in_array($choice, ['new','rest'], true)) {
+            $this->loadDraft(null, $choice);
+        } else {
+            abort_unless(ctype_digit($choice), 422);
+            $this->loadDraft($this->mine()->findOrFail((int) $choice), 'reuse');
+        }
+        $this->dirty = true;
+    }
+
+    public function customize(bool $copy = true): void
+    {
+        abort_unless($this->routineId !== null, 422);
+        if ($copy) {
+            $this->routineId = $this->routineVersion = null;
+            $this->mode = 'new';
+            $this->name = '';
+        } else {
+            $this->mode = 'edit';
+        }
+        $this->dirty = true;
+    }
+
+    public function updated(string $property): void
+    {
+        if (str_starts_with($property, 'items.') || $property === 'name') {
+            $this->dirty = true;
+        } else {
+            $this->resetPage();
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset('filters', 'search', 'withoutExtra', 'detail');
+        $this->resetPage();
+    }
+
+    public function add(int $id): void
+    {
+        abort_unless(in_array($this->mode, ['new','edit'], true), 422);
+        RepdbExercise::findOrFail($id);
+        if (in_array($id, array_column($this->items, 'exercise_id'))) {
+            return;
+        }
+        $this->items[] = ['exercise_id' => $id, 'sets' => null, 'reps' => null, 'seconds' => null, 'rest_seconds' => null];
+        $this->dirty = true;
+    }
+
+    public function remove(int $index): void
+    {
+        abort_unless(isset($this->items[$index]), 422);
+        array_splice($this->items, $index, 1);
+        $this->dirty = true;
+    }
+
+    public function move(int $index, int $delta): void
+    {
+        $next = $index + $delta;
+        if (abs($delta) === 1 && isset($this->items[$index], $this->items[$next])) {
+            [$this->items[$index], $this->items[$next]] = [$this->items[$next], $this->items[$index]];
+            $this->dirty = true;
+        }
+    }
+
+    public function save(SaveRoutineDay $action): void
+    {
+        $action->handle(auth()->user(), $this->only([
+            'weekday','dayVersion','routineId','routineVersion','mode','name','items',
+        ]));
+        $this->selectDay($this->weekday);
+        session()->flash('df_routine_saved', 'Día guardado.');
+    }
+
+    public function render()
+    {
+        $meta = json_decode(DB::table('repdb_catalogs')->where('source', 'repdb-free')->value('metadata') ?? '{}', true);
+        $labels = config('df_routines');
+        $tools = collect($meta['equipment'] ?? [])->map(fn ($row) => $row['name_es'])->sort()->all();
+        $muscles = collect($meta['muscles'] ?? [])->map(fn ($row) => $row['name_es'])->sort()->all();
+        $options = $labels['filters'];
+        $options['equipment'] = ['_body' => 'Peso corporal'] + $tools;
+        $options['muscle'] = $muscles;
+        $query = RepdbExercise::query()->orderBy('name_es')->orderBy('id');
+        if (trim($this->search) !== '') {
+            $query->where('name_es', 'like', '%'.mb_substr(trim($this->search), 0, 100).'%');
+        }
+        foreach ($options as $key => $allowed) {
+            $value = $this->filters[$key] ?? '';
+            if (!is_string($value) || !isset($allowed[$value])) {
+                continue;
+            }
+            if ($key === 'muscle') {
+                $query->where(fn ($q) => $q->whereJsonContains('primary_muscles', $value)
+                    ->orWhereJsonContains('secondary_muscles', $value));
+            } elseif ($key === 'goals') {
+                $query->whereJsonContains('goals', $value);
+            } elseif ($key === 'equipment' && $value === '_body') {
+                $query->where('is_bodyweight', true);
+            } else {
+                $query->where($key, $value);
+            }
+        }
+        if ($this->withoutExtra) {
+            $query->whereJsonLength('additional_required_equipment', 0);
+        }
+        $week = RoutineWeekday::where('user_id', auth()->id())->with('routine:id,name')->get()->keyBy('weekday');
+        $selected = RepdbExercise::whereIn('id', array_column($this->items, 'exercise_id'))->get()->keyBy('id');
+        return view('livewire.weekly-routines', [
+            'days' => $labels['days'], 'week' => $week, 'options' => $options, 'titles' => $labels['titles'],
+            'tools' => $tools, 'muscles' => $muscles, 'selected' => $selected,
+            'saved' => $this->mine()->orderBy('name')->get(['id','name']),
+            'results' => in_array($this->mode, ['new','edit'], true) ? $query->paginate(8) : null,
+        ]);
+    }
+}

@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+@import './df-publico.css';
+
+@font-face {
+    font-family: 'Manrope';
+    src: url('/dominicanfit/manrope.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+@source "../views";
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-df: 'Manrope', Arial, sans-serif;
+    --color-df-ink: #191a30;
+    --color-df-muted: #6e7287;
+    --color-df-action: #6941e7;
+    --color-df-action-hover: #5731d1;
+    --color-df-gym: #7752f4;
+    --color-df-weight: #14b4a2;
+    --color-df-decrease: #00816a;
+    --color-df-increase: #b85c2b;
+    --color-df-border: #e7e8f0;
+    --color-df-background: #f6f7fb;
+    --color-df-lavender: #eae5ff;
+    --radius-df-panel: 22px;
+    --radius-df-button: 12px;
+    --shadow-df-panel: 0 2px 5px #20254f03, 0 4px 16px #20254f02;
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    --color-accent: var(--color-neutral-800);
+    --color-accent-content: var(--color-neutral-800);
+    --color-accent-foreground: var(--color-white);
+}
+
+@layer components {
+    .df-indicador { background: linear-gradient(115deg, #f2efff, #eae5ff 45%, #d1c4fe); }
+    .df-contenido { width: min(1184px, 91%); margin-inline: auto; }
+    .df-resumen { display: grid; grid-template-columns: minmax(0, 35fr) minmax(0, 65fr); gap: 22px; }
+    @media (max-width: 740px) {
+        .df-contenido { width: min(580px, calc(100% - 32px)); }
+        .df-resumen { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+    }
+}
+
+@layer theme {
+    .dark {
+        --color-df-ink: #f4f2ff;
+        --color-df-muted: #b7b2ca;
+        --color-df-border: #37324b;
+        --color-df-background: #11101b;
+        --color-df-lavender: #302653;
+        --color-accent: var(--color-white);
+        --color-accent-content: var(--color-white);
+        --color-accent-foreground: var(--color-neutral-800);
+    }
+}
+
+@layer components {
+    .dark .bg-white { background-color: #1c1929; }
+    .dark .df-indicador { background: linear-gradient(115deg, #302653, #241d40 45%, #3f2c70); }
+}
+
+@layer utilities {
+    .dark .bg-white { background-color: #1c1929; }
+    .dark .df-chart .df-chart-label { fill: #f4f2ff; }
+    .dark .df-chart .df-chart-axis { fill: #d0cbe0; }
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field] {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* \[:where(&)\]:size-4 {
+    @apply size-4;
+} */

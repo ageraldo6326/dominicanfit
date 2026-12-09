@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class RepdbExercise extends Model
+{
+    protected $hidden = ['source_data'];
+
+    protected function casts(): array
+    {
+        return [
+            'primary_muscles' => 'array', 'secondary_muscles' => 'array', 'goals' => 'array',
+            'instructions_es' => 'array', 'tips_es' => 'array', 'images' => 'array',
+            'additional_required_equipment' => 'array', 'equipment_alternatives' => 'array',
+            'is_bodyweight' => 'boolean', 'is_unilateral' => 'boolean', 'source_data' => 'array',
+        ];
+    }
+
+    public function illustrations(): array
+    {
+        $alias = $this->source_data['image_alias'] ?? $this->repdb_id;
+        if (!is_string($alias) || !preg_match('/^[a-z0-9_-]+$/D', $alias)) {
+            return [];
+        }
+
+        $files = [];
+        foreach (array_intersect($this->images['flat'] ?? [], ['main','start','peak']) as $variant) {
+            $path = "images/flat/{$alias}-{$variant}.webp";
+            if (is_file(public_path($path))) {
+                $files[$variant] = asset($path);
+            }
+        }
+        return $files;
+    }
+}

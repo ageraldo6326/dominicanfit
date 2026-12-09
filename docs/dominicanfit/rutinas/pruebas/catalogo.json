@@ -1,0 +1,254 @@
+{
+  "sha256": "ae32b5179ac629367d5dd8c1acd6ce10d81bc917d53dd2e26bb0e0ec75d871b0",
+  "exercises": 708,
+  "counts": {
+    "body_part": {
+      "upper_legs": 194,
+      "core": 91,
+      "full_body": 52,
+      "back": 111,
+      "chest": 67,
+      "shoulders": 84,
+      "upper_arms": 74,
+      "lower_legs": 24,
+      "lower_arms": 11
+    },
+    "difficulty": {
+      "beginner": 302,
+      "intermediate": 346,
+      "advanced": 60
+    },
+    "goals": {
+      "mobility": 97,
+      "hypertrophy": 462,
+      "strength": 370,
+      "rehabilitation": 30,
+      "core": 9,
+      "endurance": 127,
+      "power": 49
+    },
+    "category": {
+      "stretching": 88,
+      "strength": 581,
+      "cardio": 19,
+      "plyometrics": 4,
+      "olympic": 16
+    },
+    "equipment": {
+      "ab_wheel": 1,
+      "air_bike": 1,
+      "pull_up_bar": 25,
+      "dumbbell": 88,
+      "dip_machine": 2,
+      "assisted_pullup_machine": 1,
+      "bosu_ball": 9,
+      "stability_ball": 7,
+      "resistance_band": 19,
+      "loop_band": 15,
+      "barbell": 76,
+      "battle_rope": 2,
+      "lat_pulldown_machine": 2,
+      "flat_bench": 17,
+      "ez_bar": 21,
+      "plyo_box": 2,
+      "cable": 31,
+      "chest_press_machine": 1,
+      "kettlebell": 68,
+      "seated_row_machine": 1,
+      "smith_machine": 19,
+      "leg_press": 6,
+      "bicycle": 1,
+      "dip_station": 4,
+      "elliptical": 1,
+      "hack_squat": 2,
+      "trap_bar": 1,
+      "hip_abduction_machine": 1,
+      "hip_adduction_machine": 1,
+      "treadmill": 2,
+      "jump_rope": 1,
+      "leg_curl": 3,
+      "leg_extension": 2,
+      "back_extension_machine": 1,
+      "bicep_curl_machine": 1,
+      "standing_calf_raise_machine": 2,
+      "chest_fly_machine": 1,
+      "preacher_curl_machine": 1,
+      "reverse_fly_machine": 1,
+      "ab_crunch_machine": 1,
+      "shoulder_press_machine": 2,
+      "tricep_extension_machine": 1,
+      "medicine_ball": 1,
+      "slam_ball": 1,
+      "glute_ham_developer": 1,
+      "pec_deck": 1,
+      "donkey_calf_raise_machine": 1,
+      "hip_thrust_machine": 1,
+      "plate_loaded_lateral_raise_machine": 2,
+      "plate_loaded_dip_machine": 1,
+      "shrug_machine": 1,
+      "plates": 4,
+      "rings": 10,
+      "climbing_rope": 1,
+      "rower": 1,
+      "sandbag": 1,
+      "seated_calf_raise_machine": 1,
+      "ski_erg": 1,
+      "sled": 2,
+      "stair_climber": 1,
+      "stationary_bike": 1,
+      "suspension_trainer": 12,
+      "wall_ball": 1,
+      "wrist_roller": 1
+    },
+    "primary_muscles": {
+      "hip_flexors": 36,
+      "rectus_abdominis": 67,
+      "transverse_abdominis": 20,
+      "hamstrings": 62,
+      "quadriceps": 124,
+      "latissimus_dorsi": 76,
+      "pectoralis_major": 81,
+      "anterior_deltoid": 69,
+      "lateral_deltoid": 37,
+      "triceps_brachii": 62,
+      "erector_spinae": 44,
+      "gluteus_maximus": 170,
+      "gastrocnemius": 28,
+      "soleus": 10,
+      "obliques": 38,
+      "posterior_deltoid": 16,
+      "infraspinatus_teres_minor": 2,
+      "adductors": 22,
+      "gluteus_medius": 27,
+      "abductors": 8,
+      "rhomboids": 33,
+      "biceps_brachii": 39,
+      "forearm_flexors": 15,
+      "trapezius": 34,
+      "brachialis": 11,
+      "brachioradialis": 4,
+      "forearm_extensors": 6,
+      "tibialis_anterior": 1,
+      "quadratus_lumborum": 1
+    },
+    "secondary_muscles": {
+      "gluteus_maximus": 80,
+      "gluteus_medius": 75,
+      "adductors": 25,
+      "anterior_deltoid": 123,
+      "latissimus_dorsi": 24,
+      "obliques": 70,
+      "serratus_anterior": 60,
+      "pectoralis_major": 27,
+      "rectus_abdominis": 50,
+      "biceps_brachii": 67,
+      "forearm_flexors": 51,
+      "posterior_deltoid": 60,
+      "rhomboids": 44,
+      "triceps_brachii": 104,
+      "trapezius": 112,
+      "hamstrings": 140,
+      "transverse_abdominis": 38,
+      "hip_flexors": 46,
+      "tibialis_anterior": 4,
+      "gastrocnemius": 35,
+      "soleus": 29,
+      "erector_spinae": 120,
+      "quadriceps": 54,
+      "lateral_deltoid": 20,
+      "brachialis": 31,
+      "quadratus_lumborum": 9,
+      "brachioradialis": 15,
+      "forearm_extensors": 4,
+      "abductors": 3,
+      "forearms": 1,
+      "supraspinatus": 1
+    }
+  },
+  "cases": [
+    {
+      "filters": {
+        "equipment": "dumbbell"
+      },
+      "expected": 88,
+      "sample": [
+        "arnold-press",
+        "bent-over-db-row",
+        "bicep-curl"
+      ]
+    },
+    {
+      "filters": {
+        "is_bodyweight": true
+      },
+      "expected": 217,
+      "sample": [
+        "90-90-hold",
+        "90-90-switch",
+        "archer-push-ups"
+      ]
+    },
+    {
+      "filters": {
+        "equipment": "dumbbell",
+        "withoutExtra": true
+      },
+      "expected": 60,
+      "sample": [
+        "arnold-press",
+        "bent-over-db-row",
+        "bicep-curl"
+      ]
+    },
+    {
+      "filters": {
+        "is_bodyweight": true,
+        "withoutExtra": true
+      },
+      "expected": 208,
+      "sample": [
+        "90-90-hold",
+        "90-90-switch",
+        "archer-push-ups"
+      ]
+    },
+    {
+      "filters": {
+        "body_part": "back",
+        "equipment": "dumbbell"
+      },
+      "expected": 14,
+      "sample": [
+        "bent-over-db-row",
+        "chest-supported-db-row",
+        "chest-supported-dumbbell-shrug"
+      ]
+    },
+    {
+      "filters": {
+        "body_part": "back",
+        "equipment": "dumbbell",
+        "withoutExtra": true
+      },
+      "expected": 11,
+      "sample": [
+        "bent-over-db-row",
+        "chest-supported-dumbbell-shrug",
+        "db-kickstand-deadlift"
+      ]
+    },
+    {
+      "filters": {
+        "body_part": "chest",
+        "difficulty": "beginner",
+        "is_bodyweight": true
+      },
+      "expected": 5,
+      "sample": [
+        "doorway-chest-stretch",
+        "incline-push-ups",
+        "knee-push-ups"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+<?php
+
+return [
+    'days' => [1 => 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+    'titles' => ['body_part' => 'Zona corporal', 'difficulty' => 'Nivel', 'goals' => 'Objetivo',
+        'category' => 'Categoría', 'equipment' => 'Equipo principal', 'muscle' => 'Músculo'],
+    'filters' => [
+        'body_part' => ['chest'=>'Pecho','back'=>'Espalda','shoulders'=>'Hombros','core'=>'Zona media',
+            'upper_legs'=>'Muslos y glúteos','lower_legs'=>'Pantorrillas','upper_arms'=>'Brazos',
+            'lower_arms'=>'Antebrazos','full_body'=>'Cuerpo completo'],
+        'difficulty' => ['beginner'=>'Principiante','intermediate'=>'Intermedio','advanced'=>'Avanzado'],
+        'goals' => ['strength'=>'Fuerza','hypertrophy'=>'Hipertrofia','mobility'=>'Movilidad',
+            'power'=>'Potencia','endurance'=>'Resistencia','core'=>'Zona media','rehabilitation'=>'Rehabilitación'],
+        'category' => ['strength'=>'Fuerza','stretching'=>'Estiramientos','cardio'=>'Cardio',
+            'olympic'=>'Halterofilia','plyometrics'=>'Pliometría'],
+    ],
+];
