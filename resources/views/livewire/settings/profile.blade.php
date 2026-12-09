@@ -81,6 +81,11 @@ new #[Layout('layouts.dominicanfit')] class extends Component
             'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=6000,max_height=6000', 'max:12288'],
             'avatarPositionX' => ['required', 'integer', 'min:0', 'max:100'],
             'avatarPositionY' => ['required', 'integer', 'min:0', 'max:100'],
+        ], [
+            'avatar.uploaded' => 'El servidor no pudo recibir la foto. Verifica que pese menos de 12 MB y que PHP tenga habilitada la carpeta temporal de subidas.',
+            'avatar.max' => 'La foto no puede superar los 12 MB.',
+            'avatar.image' => 'El archivo debe ser una imagen válida.',
+            'avatar.mimes' => 'La foto debe estar en formato JPG, PNG o WebP.',
         ]);
 
         $user = Auth::user();
