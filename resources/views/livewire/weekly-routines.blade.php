@@ -67,7 +67,7 @@
     </section>
 
     @if($results)
-        <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <section x-data="{ lightboxImage: null, lightboxAlt: '', closeLightbox() { this.lightboxImage = null; this.lightboxAlt = ''; } }" x-on:click="if ($event.target.tagName === 'IMG') { lightboxImage = $event.target.currentSrc || $event.target.src; lightboxAlt = $event.target.alt; }" x-on:keydown.escape.window="closeLightbox()" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
             <div>
                 <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-700">Grupo del día</p>
                 <h2 class="text-xl font-extrabold">{{ ($filters['body_part'] ?? '') ? 'Ejercicios de '.($options['body_part'][$filters['body_part']] ?? $filters['body_part']) : 'Elige una zona corporal' }}</h2>
@@ -82,6 +82,10 @@
             @else
                 <div class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">Selecciona una zona corporal para comenzar.</div>
             @endif
+            <div x-cloak x-show="lightboxImage" x-transition.opacity x-on:click.self="closeLightbox()" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+                <button type="button" x-on:click="closeLightbox()" class="absolute right-4 top-4 rounded-full bg-white/15 px-4 py-2 text-2xl text-white" aria-label="Cerrar imagen">×</button>
+                <img x-bind:src="lightboxImage" x-bind:alt="lightboxAlt" x-on:click.stop class="max-h-[90vh] max-w-full rounded-2xl bg-white object-contain shadow-2xl sm:max-w-5xl">
+            </div>
         </section>
     @endif
 
