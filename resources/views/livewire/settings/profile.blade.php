@@ -2,18 +2,23 @@
 
 use App\Models\User;
 use App\Services\BodyFatCalculator;
+use App\Services\ProfileAvatarProcessor;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
+use Livewire\WithFileUploads;
 
 new #[Layout('layouts.dominicanfit')] class extends Component
 {
+    use WithFileUploads;
+
     public string $name = '';
 
     public string $username = '';
@@ -38,6 +43,14 @@ new #[Layout('layouts.dominicanfit')] class extends Component
 
     public string $passwordConfirmation = '';
 
+    public $avatar;
+
+    public ?string $avatarPath = null;
+
+    public int $avatarPositionX = 50;
+
+    public int $avatarPositionY = 50;
+
     public function mount(): void
     {
         $user = Auth::user();
@@ -47,6 +60,9 @@ new #[Layout('layouts.dominicanfit')] class extends Component
         $this->username = $user->username ?? '';
         $this->email = $user->email;
         $this->displayName = $profile?->display_name ?? $user->name;
+        $this->avatarPath = $profile?->avatar_path;
+        $this->avatarPositionX = $profile?->avatar_position_x ?? 50;
+        $this->avatarPositionY = $profile?->avatar_position_y ?? 50;
         $this->birthDate = $profile?->birth_date?->format('Y-m-d');
         $this->sex = $profile?->sex;
         $this->weightUnit = $profile?->weight_unit ?? 'lb';
@@ -57,6 +73,77 @@ new #[Layout('layouts.dominicanfit')] class extends Component
     public function selectSex(?string $sex): void
     {
         $this->sex = $this->sex === $sex ? null : $sex;
+    }
+
+    public function updateProfilePhoto(): void
+    {
+        $validated = $this->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=6000,max_height=6000', 'max:12288'],
+            'avatarPositionX' => ['required', 'integer', 'min:0', 'max:100'],
+            'avatarPositionY' => ['required', 'integer', 'min:0', 'max:100'],
+        ]);
+
+        $user = Auth::user();
+        $profile = $user->profile()->firstOrCreate([], [
+            'display_name' => $user->name,
+            'weight_unit' => 'lb',
+        ]);
+        $previousAvatarPath = $profile->avatar_path;
+        $avatarPath = app(ProfileAvatarProcessor::class)->store($validated['avatar']);
+
+        $profile->update([
+            'avatar_path' => $avatarPath,
+            'avatar_position_x' => $validated['avatarPositionX'],
+            'avatar_position_y' => $validated['avatarPositionY'],
+        ]);
+
+        if ($previousAvatarPath) {
+            Storage::disk('public')->delete($previousAvatarPath);
+        }
+
+        $this->avatarPath = $avatarPath;
+        $this->reset('avatar');
+        $this->dispatch('profile-photo-updated');
+    }
+
+    public function updateAvatarPosition(): void
+    {
+        $validated = $this->validate([
+            'avatarPositionX' => ['required', 'integer', 'min:0', 'max:100'],
+            'avatarPositionY' => ['required', 'integer', 'min:0', 'max:100'],
+        ]);
+
+        $profile = Auth::user()->profile;
+
+        if (! $profile?->avatar_path) {
+            return;
+        }
+
+        $profile->update([
+            'avatar_position_x' => $validated['avatarPositionX'],
+            'avatar_position_y' => $validated['avatarPositionY'],
+        ]);
+        $this->dispatch('profile-photo-updated');
+    }
+
+    public function removeProfilePhoto(): void
+    {
+        $profile = Auth::user()->profile;
+
+        if (! $profile?->avatar_path) {
+            return;
+        }
+
+        Storage::disk('public')->delete($profile->avatar_path);
+        $profile->update([
+            'avatar_path' => null,
+            'avatar_position_x' => 50,
+            'avatar_position_y' => 50,
+        ]);
+        $this->avatarPath = null;
+        $this->avatarPositionX = 50;
+        $this->avatarPositionY = 50;
+        $this->dispatch('profile-photo-updated');
     }
 
     public function updateProfileInformation(): void
@@ -141,6 +228,86 @@ new #[Layout('layouts.dominicanfit')] class extends Component
 
     <section class="rounded-[22px] border border-df-border bg-white p-5 shadow-df-panel sm:p-7">
         <h2 class="text-xl font-extrabold">Datos del usuario</h2>
+        <div class="mt-6 flex flex-col gap-5 rounded-2xl bg-df-background p-4 sm:flex-row sm:items-center">
+            <div
+                x-data="{
+                    positionX: $wire.entangle('avatarPositionX'),
+                    positionY: $wire.entangle('avatarPositionY'),
+                    dragging: false,
+                    startX: 0,
+                    startY: 0,
+                    startPositionX: 50,
+                    startPositionY: 50,
+                    beginDrag(event) {
+                        this.dragging = true;
+                        this.startX = event.clientX;
+                        this.startY = event.clientY;
+                        this.startPositionX = Number(this.positionX);
+                        this.startPositionY = Number(this.positionY);
+                        event.currentTarget.setPointerCapture?.(event.pointerId);
+                    },
+                    move(event) {
+                        if (!this.dragging) {
+                            return;
+                        }
+
+                        const bounds = event.currentTarget.getBoundingClientRect();
+                        this.positionX = Math.max(0, Math.min(100, Math.round(this.startPositionX - ((event.clientX - this.startX) / bounds.width) * 100)));
+                        this.positionY = Math.max(0, Math.min(100, Math.round(this.startPositionY - ((event.clientY - this.startY) / bounds.height) * 100)));
+                    },
+                    endDrag(event) {
+                        this.dragging = false;
+                        event.currentTarget.releasePointerCapture?.(event.pointerId);
+                    }
+                }"
+                x-on:pointerdown="beginDrag($event)"
+                x-on:pointermove="move($event)"
+                x-on:pointerup="endDrag($event)"
+                x-on:pointercancel="endDrag($event)"
+                class="relative size-40 shrink-0 touch-none select-none overflow-hidden rounded-full bg-df-lavender text-2xl font-extrabold text-df-action sm:size-44 {{ $avatar || $avatarPath ? 'cursor-grab active:cursor-grabbing' : '' }}"
+            >
+                @if ($avatar)
+                    <img src="{{ $avatar->temporaryUrl() }}" alt="Vista previa de tu foto de perfil" class="pointer-events-none size-full object-cover" style="object-position: {{ $avatarPositionX }}% {{ $avatarPositionY }}%" x-bind:style="'object-position: ' + positionX + '% ' + positionY + '%'">
+                @elseif ($avatarPath)
+                    <img src="{{ Storage::disk('public')->url($avatarPath) }}" alt="Foto de perfil" class="pointer-events-none size-full object-cover" style="object-position: {{ $avatarPositionX }}% {{ $avatarPositionY }}%" x-bind:style="'object-position: ' + positionX + '% ' + positionY + '%'">
+                @else
+                    {{ auth()->user()->initials() }}
+                @endif
+                @if ($avatar || $avatarPath)
+                    <span x-show="!dragging" class="pointer-events-none absolute inset-x-2 bottom-2 rounded-full bg-black/60 px-2 py-1 text-center text-[10px] font-bold leading-tight text-white">Arrastra para ajustar</span>
+                @endif
+            </div>
+            <div class="grid gap-2">
+                <p class="font-bold">Foto de perfil <span class="font-normal text-df-muted">(opcional)</span></p>
+                <p class="text-sm text-df-muted">JPG, PNG o WebP. Máximo 2 MB.</p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <label for="avatar" class="inline-flex cursor-pointer items-center rounded-xl bg-df-action px-4 py-2 text-sm font-bold text-white transition hover:bg-df-action-hover">
+                        Elegir fotografía
+                        <input id="avatar" type="file" wire:model="avatar" accept="image/jpeg,image/png,image/webp" class="sr-only">
+                    </label>
+                    @if ($avatarPath)
+                        <button type="button" wire:click="removeProfilePhoto" class="text-sm font-bold text-df-muted hover:text-df-action">Usar avatar genérico</button>
+                    @endif
+                </div>
+                @error('avatar')<span class="text-sm font-bold text-red-600">{{ $message }}</span>@enderror
+                @if ($avatar)
+                    <div class="flex items-center gap-3">
+                        <flux:button variant="primary" type="button" wire:click="updateProfilePhoto">Guardar fotografía</flux:button>
+                        <span wire:loading wire:target="avatar" class="text-sm text-df-muted">Cargando...</span>
+                    </div>
+                @endif
+                @if ($avatar || $avatarPath)
+                    <div class="mt-2 grid max-w-sm gap-3 rounded-xl border border-df-border bg-white p-3">
+                        <p class="text-sm font-bold">Ajustar encuadre</p>
+                        <p class="text-sm text-df-muted">Desliza la fotografía con el dedo para centrarla dentro del círculo.</p>
+                        @if (! $avatar)
+                            <flux:button variant="primary" type="button" wire:click="updateAvatarPosition">Guardar encuadre</flux:button>
+                        @endif
+                    </div>
+                @endif
+                <x-action-message class="text-sm" on="profile-photo-updated">Foto actualizada.</x-action-message>
+            </div>
+        </div>
         <form wire:submit="updateProfileInformation" class="mt-6 grid gap-5">
             <div class="grid gap-5 sm:grid-cols-2">
                 <flux:input wire:model="name" label="Nombre completo" type="text" name="name" required autocomplete="name" />

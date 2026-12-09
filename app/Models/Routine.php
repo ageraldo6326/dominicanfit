@@ -13,7 +13,7 @@ class Routine extends Model
 
     protected function casts(): array
     {
-        return ['version' => 'integer'];
+        return ['version' => 'integer', 'start_date' => 'date', 'end_date' => 'date'];
     }
 
     public function user(): BelongsTo
@@ -31,5 +31,10 @@ class Routine extends Model
     public function weekdays(): HasMany
     {
         return $this->hasMany(RoutineWeekday::class);
+    }
+
+    public function days(): HasMany
+    {
+        return $this->hasMany(RoutineDay::class)->orderBy('day_number');
     }
 }

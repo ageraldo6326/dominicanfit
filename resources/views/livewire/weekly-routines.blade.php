@@ -1,241 +1,85 @@
-<div class="mx-auto w-full max-w-6xl space-y-5 px-4 py-6 text-[#191a30] sm:px-7">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+<div class="mx-auto w-full max-w-4xl space-y-5 px-3 py-4 text-[#191a30] sm:px-6 sm:py-6">
+    <div class="flex items-start justify-between gap-3">
         <div>
-            <h1 class="text-3xl font-extrabold tracking-tight">Mis rutinas</h1>
-            <p class="mt-1 text-slate-600">Organiza tu semana y reutiliza tus rutinas cuando quieras.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-700">Entrenamiento</p>
+            <h1 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Mis rutinas</h1>
+            <p class="mt-1 text-sm text-slate-600">Crea un plan por fechas y organízalo como Día 1, Día 2, Día 3...</p>
         </div>
-        <span class="rounded-full bg-violet-100 px-4 py-2 text-sm font-bold text-violet-800">{{ $saved->count() }} guardadas</span>
+        <button type="button" wire:click="newRoutine" class="shrink-0 rounded-xl bg-[#6941e7] px-3 py-2 text-sm font-bold text-white shadow-sm">+ Nueva</button>
     </div>
-    <nav class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7" aria-label="Plan semanal">
-        @foreach($days as $n => $dayName)
-            @php($slot = $week->get($n))
-            <button type="button" wire:key="weekday-{{ $n }}" wire:click="requestSelectDay({{ $n }})"
-                aria-pressed="{{ $weekday === $n ? 'true' : 'false' }}"
-                @class(['rounded-2xl border p-3 text-left transition focus-visible:ring-2',
-                    'bg-[#6941e7] text-white border-transparent' => $weekday === $n,
-                    'bg-white border-slate-200 hover:border-violet-400' => $weekday !== $n])>
-                <span class="block font-bold">{{ $dayName }}</span>
-                <span class="mt-1 block truncate text-sm">{{ !$slot ? 'Sin planificar' : ($slot->routine?->name ?? 'Descanso') }}</span>
-            </button>
-        @endforeach
-    </nav>
-    @if(session('df_routine_saved'))
-        <p role="status" class="rounded-xl bg-teal-50 p-3 text-teal-900">{{ session('df_routine_saved') }}</p>
-    @endif
-    @if($dirty)
-        <p role="status" class="rounded-xl bg-amber-50 p-3 text-amber-950">Borrador sin guardar. Tus cambios todavía no afectan la semana.</p>
-    @endif
-    @if($errors->any())
-        <div role="alert" class="rounded-xl bg-rose-50 p-3 text-rose-900">
-            @foreach($errors->all() as $message)<p>{{ $message }}</p>@endforeach
-        </div>
-    @endif
-    <section class="rounded-[22px] border border-slate-200 bg-white p-5">
-        <h2 class="text-xl font-extrabold">{{ $days[$weekday] }}</h2>
-        <div class="mt-3 flex flex-wrap gap-2">
-            @foreach(['new' => '+ Nueva rutina', 'rest' => 'Descanso'] + $saved->pluck('name','id')->all() as $key => $text)
-                <button type="button" wire:key="routine-choice-{{ $key }}" wire:click="requestChoose('{{ $key }}')"
-                    @class(['rounded-xl border px-4 py-2 text-sm font-bold',
-                    'border-violet-400 bg-violet-50 text-violet-800' => (string) ($routineId ?? $mode) === (string) $key,
-                    'border-slate-200' => (string) ($routineId ?? $mode) !== (string) $key])>{{ $text }}</button>
-            @endforeach
-        </div>
-    </section>
-    <div class="grid items-start gap-5 lg:grid-cols-2">
-        <section class="min-w-0 space-y-4 rounded-[22px] border border-slate-200 bg-white p-5">
-            @if($mode === 'rest')
-                <h2 class="text-xl font-bold">Día de descanso</h2>
-                <p>Las rutinas guardadas seguirán disponibles para otros días.</p>
-            @else
-                @if($mode === 'reuse')
-                    <h2 class="break-words text-xl font-extrabold">{{ $name }}</h2>
-                    <button type="button" class="mr-4 font-bold text-violet-700" wire:click="customize(false)">Editar original</button>
-                @else
-                    <label class="block font-bold">Nombre de la rutina
-                        <input wire:model.live.debounce.250ms="name" maxlength="100" placeholder="Ej. Pecho y tríceps"
-                            class="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal">
-                    </label>
-                @endif
-                @if($routineId)
-                    <button type="button" class="text-sm font-bold text-violet-700" wire:click="customize(true)">Crear una copia independiente</button>
-                @endif
-                @if($mode === 'edit')
-                    <p class="rounded-xl bg-violet-50 p-3 text-sm text-violet-900">
-                        Editar el original modifica todos sus días asignados.
-                        {{ $week->where('routine_id', $routineId)->map(fn ($d) => $days[$d->weekday])->join(', ') }}
-                    </p>
-                @endif
-                <ol class="divide-y divide-slate-100">
-                @forelse($items as $i => $line)
-                    <li wire:key="line-{{ $line['exercise_id'] }}-{{ $i }}" class="space-y-3 py-4">
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="font-bold">{{ $i+1 }}. {{ $selected->get($line['exercise_id'])?->name_es ?? 'Ejercicio no disponible' }}</span>
-                            @if($mode !== 'reuse')
-                                <span class="flex items-center gap-1">
-                                    <button type="button" class="p-2" aria-label="Subir ejercicio {{ $i+1 }}" wire:click="move({{ $i }}, -1)" @disabled($i === 0)>↑</button>
-                                    <button type="button" class="p-2" aria-label="Bajar ejercicio {{ $i+1 }}" wire:click="move({{ $i }}, 1)" @disabled($loop->last)>↓</button>
-                                    <button type="button" class="p-1 text-sm text-rose-700" wire:click="remove({{ $i }})">Quitar</button>
-                                </span>
-                            @endif
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        @foreach(['sets'=>'Series','reps'=>'Reps.','seconds'=>'Duración (s)','rest_seconds'=>'Pausa (s)'] as $key => $caption)
-                            <label class="text-sm text-slate-600">{{ $caption }}
-                                <input type="number" min="{{ $key === 'rest_seconds' ? 0 : 1 }}" step="1"
-                                    class="mt-1 block w-full rounded-lg border border-slate-200 bg-white p-2 text-base"
-                                    wire:model.live.debounce.250ms="items.{{ $i }}.{{ $key }}" @disabled($mode === 'reuse')>
-                            </label>
-                        @endforeach
-                        </div>
-                    </li>
-                @empty
-                    <li class="rounded-xl bg-slate-50 p-5 text-slate-600">Agrega tu primer ejercicio desde el catálogo.</li>
-                @endforelse
-                </ol>
-                @if($mode !== 'reuse')
-                    <p class="text-sm text-slate-600">Los valores son opcionales. Usa repeticiones o duración por ejercicio.</p>
-                @endif
-            @endif
-            <button type="button" wire:click="save" wire:loading.attr="disabled" wire:target="save"
-                class="w-full rounded-xl bg-[#6941e7] px-4 py-3 font-bold text-white hover:bg-violet-800 disabled:opacity-60">
-                {{ match ($mode) { 'rest' => 'Guardar descanso', 'reuse' => 'Asignar al día', 'edit' => 'Guardar cambios', default => 'Guardar rutina y asignar' } }}
-            </button>
-            @if($dirty)
-                <button type="button" wire:click="requestDiscard" class="text-sm text-slate-600">Descartar cambios</button>
-            @endif
-        </section>
-        @if($results)
-        <section class="min-w-0 space-y-4 rounded-[22px] border border-slate-200 bg-white p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-xl font-extrabold">Ejercicios · {{ $results->total() }}</h2>
-                <button type="button" wire:click="clearFilters" class="text-sm font-bold text-violet-700">Limpiar filtros</button>
-            </div>
-            <input type="search" aria-label="Buscar ejercicio" placeholder="Buscar ejercicio" maxlength="100"
-                class="w-full rounded-xl border border-slate-300 bg-white p-3" wire:model.live.debounce.350ms="search">
-            @php($selectedBodyPart = $filters['body_part'] ?? '')
+
+    @if(session('df_routine_saved'))<p role="status" class="rounded-xl bg-teal-50 p-3 text-sm text-teal-900">{{ session('df_routine_saved') }}</p>@endif
+    @if($dirty)<p role="status" class="rounded-xl bg-amber-50 p-3 text-sm text-amber-950">Tienes cambios sin guardar.</p>@endif
+    @if($errors->any())<div role="alert" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-900">@foreach($errors->all() as $message)<p>{{ $message }}</p>@endforeach</div>@endif
+
+    <section class="space-y-3" aria-labelledby="saved-routines-title">
+        <div><h2 id="saved-routines-title" class="text-xl font-extrabold">Mis planes</h2><p class="text-sm text-slate-600">Cada plan tiene una duración y sus propios días de entrenamiento.</p></div>
+        @if($saved->isEmpty())
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">Todavía no tienes rutinas guardadas.</div>
+        @else
             <div class="grid gap-3 sm:grid-cols-2">
-                <label class="min-w-0 text-sm font-semibold">{{ $titles['body_part'] }}
-                    <select wire:model.live="filters.body_part" class="mt-1 block w-full rounded-xl border border-slate-200 bg-white p-2">
-                        <option value="">Selecciona una zona</option>
-                        @foreach($options['body_part'] as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
-                    </select>
-                </label>
-            </div>
-            @if($selectedBodyPart && isset($muscleGuides[$selectedBodyPart]))
-                <section class="rounded-xl border border-violet-100 bg-violet-50/60 p-3" aria-labelledby="muscle-guide-title">
-                    <div class="mb-3">
-                        <h3 id="muscle-guide-title" class="font-bold text-violet-950">Ubica el músculo que quieres trabajar</h3>
-                        <p class="mt-1 text-xs text-violet-900">Usa la guía para reconocer el nombre y selecciónalo en el filtro “Músculo”.</p>
-                    </div>
-                    <div class="grid gap-3 sm:grid-cols-2">
-                        @foreach($muscleGuides[$selectedBodyPart] as $guide)
-                            <figure class="overflow-hidden rounded-lg border border-violet-100 bg-white">
-                                <img src="{{ asset('images/muscles-names/'.$guide['file']) }}" loading="lazy" alt="Guía de músculos: {{ $guide['title'] }}" class="h-auto max-h-72 w-full object-contain">
-                                <figcaption class="p-2 text-center text-xs font-semibold text-slate-700">{{ $guide['title'] }}</figcaption>
-                            </figure>
-                        @endforeach
-                    </div>
-                </section>
-            @endif
-            <div class="grid gap-3 sm:grid-cols-2">
-                <label class="min-w-0 text-sm font-semibold">{{ $titles['muscle'] }}
-                    <select wire:model.live="filters.muscle" @disabled($selectedBodyPart === '') class="mt-1 block w-full rounded-xl border border-slate-200 bg-white p-2 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
-                        @if($selectedBodyPart === '')
-                            <option value="">Primero selecciona una zona</option>
-                        @else
-                            <option value="">Todos los músculos de la zona</option>
-                            @foreach($options['muscle'] as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
-                        @endif
-                    </select>
-                </label>
-                @foreach(['equipment', 'difficulty', 'category', 'goals'] as $filter)
-                    <label class="min-w-0 text-sm font-semibold">{{ $titles[$filter] }}
-                        <select wire:model.live="filters.{{ $filter }}" class="mt-1 block w-full rounded-xl border border-slate-200 bg-white p-2">
-                            <option value="">Todos</option>
-                            @foreach($options[$filter] as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
-                        </select>
-                    </label>
+                @foreach($saved as $routine)
+                    <article wire:key="saved-routine-{{ $routine->id }}" class="rounded-2xl border border-slate-200 border-l-4 border-l-violet-500 bg-white p-4 shadow-sm">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0"><h3 class="truncate font-extrabold">{{ $routine->name }}</h3><p class="mt-1 text-xs text-slate-500">{{ $routine->start_date?->format('d/m/Y') ?? 'Sin inicio' }} — {{ $routine->end_date?->format('d/m/Y') ?? 'Sin final' }} · {{ $routine->days->count() }} días</p></div>
+                            <button type="button" wire:click="viewRoutine({{ $routine->id }})" class="rounded-xl bg-violet-50 px-3 py-2 text-xs font-bold text-violet-800">{{ $viewingRoutine?->id === $routine->id ? 'Cerrar' : 'Abrir' }}</button>
+                        </div>
+                        <div class="mt-3 flex gap-2 border-t border-slate-100 pt-3"><button type="button" wire:click="editRoutine({{ $routine->id }})" class="flex-1 rounded-xl bg-slate-900 px-3 py-2 text-sm font-bold text-white">Editar plan</button><button type="button" wire:click="deleteRoutine({{ $routine->id }})" wire:confirm="¿Deseas eliminar esta rutina? Esta acción no se puede deshacer." class="rounded-xl px-3 py-2 text-sm font-bold text-rose-700">Eliminar</button></div>
+                    </article>
                 @endforeach
             </div>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model.live="withoutExtra">Sin equipo adicional declarado</label>
-            <div class="divide-y divide-slate-100">
-            @forelse($results as $exercise)
-                @php($inList = in_array($exercise->id, array_column($items, 'exercise_id')))
-                @php($thumbnail = $exercise->thumbnail())
-                @php($muscleIds = $exercise->primary_muscles ?: $exercise->secondary_muscles)
-                @php($selectedMuscle = $filters['muscle'] ?? '')
-                @php($selectedMuscleLabel = $muscles[$selectedMuscle] ?? null)
-                @php($primaryMuscleLabel = collect($exercise->primary_muscles ?? [])->map(fn ($id) => $muscles[$id] ?? $id)->join(', ') ?: 'No especificado')
-                @php($secondaryMuscleLabel = collect($exercise->secondary_muscles ?? [])->map(fn ($id) => $muscles[$id] ?? $id)->join(', ') ?: 'Ninguno')
-                @php($equipmentLabel = $exercise->is_bodyweight ? 'Peso corporal' : ($tools[$exercise->equipment] ?? 'Otro equipo'))
-                @php($muscleThumbnail = $exercise->muscleThumbnail($selectedMuscle !== '' ? $selectedMuscle : null))
-                @php($additionalEquipmentLabel = collect($exercise->additional_required_equipment ?? [])->map(fn ($id) => $tools[$id] ?? $id)->join(', ') ?: 'Ninguno')
-                <article class="py-4" wire:key="exercise-{{ $exercise->id }}">
-                    <div class="flex items-start gap-3">
-                        <button type="button" class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 text-center text-xs text-slate-500" wire:click="$set('detail', {{ $detail === $exercise->id ? 'null' : $exercise->id }})" aria-label="Ver detalles de {{ $exercise->name_es }}" aria-expanded="{{ $detail === $exercise->id ? 'true' : 'false' }}">
-                            @if($thumbnail)
-                                <img src="{{ $thumbnail }}" loading="lazy" alt="Ejercicio: {{ $exercise->name_es }}" class="h-full w-full object-contain">
-                            @else
-                                <span>Imagen no disponible</span>
-                            @endif
-                        </button>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-start justify-between gap-3">
-                                <button type="button" class="min-w-0 text-left font-bold" wire:click="$set('detail', {{ $detail === $exercise->id ? 'null' : $exercise->id }})" aria-expanded="{{ $detail === $exercise->id ? 'true' : 'false' }}">
-                                    {{ $exercise->name_es }}
-                                </button>
-                                <button type="button" class="shrink-0 rounded-xl bg-violet-50 px-3 py-2 text-sm font-bold text-violet-800 disabled:text-teal-700"
-                                    wire:click="add({{ $exercise->id }})" @disabled($inList)>{{ $inList ? 'Agregado' : '+ Agregar' }}</button>
-                            </div>
-                            <div class="mt-2 grid gap-2 text-sm sm:grid-cols-2">
-                                <div class="flex min-w-0 items-center gap-2 rounded-lg bg-slate-50 p-2">
-                                    @if($muscleThumbnail)
-                                        <img src="{{ $muscleThumbnail }}" loading="lazy" alt="" class="h-9 w-9 shrink-0 rounded-full border border-slate-200 bg-white object-cover">
-                                    @endif
-                                    <span class="min-w-0">
-                                        <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Músculo trabajado</span>
-                                        @if($selectedMuscleLabel)
-                                            <span class="block truncate font-bold text-violet-800">Filtro: {{ $selectedMuscleLabel }}</span>
-                                        @endif
-                                        <span class="block text-slate-800">Principales: {{ $primaryMuscleLabel }}</span>
-                                        <span class="block text-slate-600">Secundarios: {{ $secondaryMuscleLabel }}</span>
-                                    </span>
-                                </div>
-                                <div class="rounded-lg bg-slate-50 p-2">
-                                    <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Equipo principal</span>
-                                    <span class="block text-slate-800">{{ $equipmentLabel }}</span>
-                                </div>
-                            </div>
-                            <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
-                                <span><span class="font-semibold text-slate-800">Dificultad:</span> {{ $options['difficulty'][$exercise->difficulty] }}</span>
-                                <span aria-hidden="true">·</span>
-                                <span><span class="font-semibold text-slate-800">Equipo adicional:</span> {{ $additionalEquipmentLabel }}</span>
-                            </div>
-                        </div>
-                    </div>
-                    @if($detail === $exercise->id)
-                        <div class="mt-3 space-y-3 text-sm">
-                            <div class="flex gap-2">
-                            @forelse($exercise->illustrations() as $variant => $url)
-                                <figure class="min-w-0 flex-1"><img src="{{ $url }}" loading="lazy" alt="{{ $exercise->name_es }}" class="max-h-44 w-full object-contain">
-                                    <figcaption>{{ ['main'=>'Posición','start'=>'Inicio','peak'=>'Punto máximo'][$variant] }}</figcaption>
-                                </figure>
-                            @empty
-                                <p class="text-slate-500">Ilustración no disponible.</p>
-                            @endforelse
-                            </div>
-                            <p>{{ $exercise->description_es }}</p>
-                            <ol class="list-decimal space-y-1 pl-5">@foreach($exercise->instructions_es as $step)<li>{{ $step }}</li>@endforeach</ol>
-                        </div>
-                    @endif
-                </article>
-            @empty
-                <p class="py-6 text-slate-600">Sin coincidencias. Prueba otra combinación de filtros.</p>
-            @endforelse
-            </div>
-            {{ $results->links() }}
-            <p class="text-xs text-slate-500">Exercise data by RepDB (repdb.co)</p>
-        </section>
         @endif
-    </div>
+    </section>
+
+    @if($viewingRoutine)
+        <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="routine-detail-title">
+            <div class="flex items-start justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-700">Hoja de entrenamiento</p><h2 id="routine-detail-title" class="text-2xl font-extrabold">{{ $viewingRoutine->name }}</h2><p class="mt-1 text-sm text-slate-600">{{ $viewingRoutine->start_date?->format('d/m/Y') }} — {{ $viewingRoutine->end_date?->format('d/m/Y') }}</p></div><button type="button" wire:click="$set('viewingRoutineId', null)" class="rounded-lg p-2 text-slate-500" aria-label="Cerrar detalle">✕</button></div>
+            <div class="space-y-3">
+                @foreach($viewingRoutine->days as $day)
+                    <article class="rounded-xl border border-slate-100 p-3 sm:p-4">
+                        <div class="flex items-center justify-between gap-3"><div><h3 class="font-extrabold">Día {{ $day->day_number }}</h3>@if(!$day->is_rest)<p class="mt-1 text-sm font-bold text-violet-700">Grupo: {{ collect($day->muscles ?? [])->join(', ') ?: ($options['body_part'][$day->exercises->first()?->body_part] ?? 'Zona corporal no definida') }}</p>@endif</div>@if($day->is_rest)<span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">Descanso</span>@else<span class="text-xs text-slate-500">{{ $day->exercises->count() }} ejercicios</span>@endif</div>
+                        @if(!$day->is_rest)<div class="mt-3 divide-y divide-slate-100">@foreach($day->exercises as $position => $exercise)<div class="py-3"><div class="flex items-start gap-3"><div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100">@if($exercise->thumbnail())<img src="{{ $exercise->thumbnail() }}" alt="{{ $exercise->name_es }}" class="h-full w-full object-contain">@else<span class="text-center text-[10px] text-slate-500">Sin imagen</span>@endif</div><div class="min-w-0 flex-1"><p class="text-sm font-bold">{{ $position + 1 }}. {{ $exercise->name_es }}</p><p class="text-base font-extrabold text-violet-700">@if($exercise->pivot->sets && $exercise->pivot->reps){{ $exercise->pivot->sets }} × {{ $exercise->pivot->reps }}@if($exercise->pivot->reps_max)–{{ $exercise->pivot->reps_max }}@endif @elseif($exercise->pivot->seconds){{ $exercise->pivot->seconds }} s@else Sin cantidad definida @endif</p></div></div><div class="mt-3 grid grid-cols-3 gap-2">@forelse($exercise->illustrations() as $variant => $image)<img src="{{ $image }}" alt="{{ $exercise->name_es }} {{ $variant }}" class="h-24 w-full rounded-lg bg-slate-50 object-contain">@empty<span class="text-xs text-slate-500">Sin imágenes adicionales</span>@endforelse</div>@if($exercise->description_es)<p class="mt-3 text-sm text-slate-600">{{ $exercise->description_es }}</p>@endif@if($exercise->instructions_es)<ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-600">@foreach($exercise->instructions_es as $step)<li>{{ $step }}</li>@endforeach</ol>@endif</div>@endforeach</div>@endif
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @php($currentDay = $routineDays[$selectedDay - 1] ?? ['is_rest' => false, 'muscles' => [], 'items' => []])
+    <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="routine-editor-title">
+        <div><p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-700">{{ $routineId ? 'Editar plan' : 'Crear plan' }}</p><h2 id="routine-editor-title" class="mt-1 text-xl font-extrabold">1. Define tu rutina</h2><p class="text-sm text-slate-600">Ponle un nombre y define cuánto tiempo estará activa.</p></div>
+        <div class="grid gap-3 sm:grid-cols-3"><label class="sm:col-span-3 text-sm font-bold">Nombre<input wire:model.live.debounce.250ms="name" maxlength="100" placeholder="Ej. Fuerza y músculo" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal"></label><label class="text-sm font-bold">Fecha de inicio<input type="date" wire:model.live="startDate" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal"></label><label class="text-sm font-bold">Fecha final<input type="date" wire:model.live="endDate" class="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 font-normal"></label><div class="flex items-end rounded-xl bg-slate-50 p-3 text-sm font-bold text-slate-700">{{ count($routineDays) }} días de plan</div></div>
+    </section>
+
+    <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="day-editor-title">
+        <div class="flex items-center justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-700">Paso 2</p><h2 id="day-editor-title" class="mt-1 text-xl font-extrabold">Organiza cada día</h2></div><span class="text-sm font-bold text-slate-500">Día {{ $selectedDay }} de {{ count($routineDays) }}</span></div>
+        <div class="flex items-center gap-2"><button type="button" wire:click="selectDay({{ max(1, $selectedDay - 1) }})" @disabled($selectedDay === 1) class="rounded-xl border border-slate-200 px-3 py-2 text-lg disabled:opacity-30" aria-label="Día anterior">‹</button><div x-data x-effect="$wire.selectedDay; $nextTick(() => { const selected = $el.querySelector('[data-selected=true]'); if (selected) { $el.scrollLeft = selected.offsetLeft - ($el.clientWidth - selected.offsetWidth) / 2; } })" class="flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto pb-1 scrollbar-thin"><div class="shrink-0" aria-hidden="true"></div>@foreach($routineDays as $day)<button type="button" wire:key="routine-day-{{ $day['day_number'] }}" wire:click="selectDay({{ $day['day_number'] }})" data-selected="{{ $selectedDay === $day['day_number'] ? 'true' : 'false' }}" class="min-w-[84px] shrink-0 snap-center rounded-xl border px-3 py-2 text-center text-sm font-bold {{ $selectedDay === $day['day_number'] ? 'border-violet-600 bg-violet-600 text-white' : 'border-slate-200 bg-white text-slate-700' }}">Día {{ $day['day_number'] }}@if($day['is_rest'])<span class="block text-[10px] font-normal">Descanso</span>@endif</button>@endforeach<div class="shrink-0" aria-hidden="true"></div></div><button type="button" wire:click="selectDay({{ min(count($routineDays), $selectedDay + 1) }})" @disabled($selectedDay === count($routineDays)) class="rounded-xl border border-slate-200 px-3 py-2 text-lg disabled:opacity-30" aria-label="Día siguiente">›</button></div>
+        <div><button type="button" wire:click="toggleRest" role="switch" aria-pressed="{{ $currentDay['is_rest'] ? 'true' : 'false' }}" class="flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-bold {{ $currentDay['is_rest'] ? 'border-violet-600 bg-violet-50 text-violet-800' : 'border-slate-200 text-slate-700' }}"><span class="relative h-6 w-11 rounded-full {{ $currentDay['is_rest'] ? 'bg-violet-600' : 'bg-slate-300' }}"><span class="absolute top-1 h-4 w-4 rounded-full bg-white shadow transition {{ $currentDay['is_rest'] ? 'left-6' : 'left-1' }}"></span></span><span>{{ $currentDay['is_rest'] ? 'Día de descanso' : 'Día de entrenamiento' }}</span></button></div>
+        @if($currentDay['is_rest'])<div class="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-600">Este día será de descanso. Puedes cambiarlo cuando quieras.</div>@else
+            <label class="block text-sm font-bold text-slate-800">Nombre del grupo de ejercicios<input type="text" wire:model.live.debounce.250ms="musclesText" placeholder="Ej. Pecho y bíceps" class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"></label>
+            <div class="space-y-3"><div class="flex items-center justify-between"><div><p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-700">Paso 3</p><h3 class="text-lg font-extrabold">Ejercicios del Día {{ $selectedDay }}</h3></div><span class="text-sm text-slate-500">{{ count($currentDay['items']) }} agregados</span></div>
+                @forelse($currentDay['items'] as $i => $line)<div wire:key="line-{{ $line['exercise_id'] }}-{{ $i }}" class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-3"><div><p class="font-bold">{{ $i + 1 }}. {{ $selected->get($line['exercise_id'])?->name_es ?? 'Ejercicio no disponible' }}</p><p class="mt-1 text-base font-extrabold text-violet-700">4 × 8–12 repeticiones</p></div><button type="button" wire:click="remove({{ $i }})" class="text-xs font-bold text-rose-700">Quitar</button></div>@empty<div class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">Todavía no hay ejercicios en este día. Agrégalos desde el buscador.</div>@endforelse</div>
+        @endif
+    </section>
+
+    @if($results)
+        <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-700">Grupo del día</p>
+                <h2 class="text-xl font-extrabold">{{ ($filters['body_part'] ?? '') ? 'Ejercicios de '.($options['body_part'][$filters['body_part']] ?? $filters['body_part']) : 'Elige una zona corporal' }}</h2>
+                <p class="text-sm text-slate-600">Selecciona una zona para crear el grupo y ver sus ejercicios.</p>
+            </div>
+            <label class="block text-sm font-bold">Zona corporal<select wire:model.live="filters.body_part" class="mt-1 block w-full rounded-xl border-2 border-violet-200 bg-white p-3"><option value="">Selecciona una zona corporal</option>@foreach($options['body_part'] as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></label>
+            @if($filters['body_part'] ?? '')
+                @if(!empty($muscleGuides[$filters['body_part']]))<div class="rounded-xl bg-slate-50 p-3"><p class="mb-2 text-sm font-extrabold text-slate-700">Zona corporal: {{ $options['body_part'][$filters['body_part']] ?? $filters['body_part'] }}</p><div class="grid gap-3 sm:grid-cols-2">@foreach($muscleGuides[$filters['body_part']] as $guide)<figure><img src="{{ asset('images/muscles-names/'.$guide['file']) }}" alt="{{ $guide['title'] }}" class="max-h-64 w-full rounded-lg object-contain"><figcaption class="mt-1 text-center text-xs font-semibold text-slate-600">{{ $guide['title'] }}</figcaption></figure>@endforeach</div></div>@endif
+                <div class="rounded-xl border border-violet-100 bg-violet-50 p-3"><p class="text-sm font-extrabold text-violet-950">Músculos de esta zona</p><div class="mt-2 flex flex-wrap gap-2">@forelse($options['muscle'] as $muscleId => $muscleLabel)<button type="button" wire:click="$set('filters.muscle', '{{ $muscleId }}')" class="rounded-full px-3 py-1 text-xs font-semibold {{ ($filters['muscle'] ?? '') === $muscleId ? 'bg-violet-700 text-white' : 'bg-white text-violet-900' }}">{{ $muscleLabel }}</button>@empty<span class="text-xs text-violet-800">No hay músculos primarios registrados para esta zona.</span>@endforelse</div></div>@if($filters['muscle'] ?? '')<div class="rounded-xl border border-teal-100 bg-white p-3"><p class="text-sm font-extrabold text-slate-700">Músculo seleccionado</p>@if($this->muscleImage($filters['muscle']))<img src="{{ $this->muscleImage($filters['muscle']) }}" alt="{{ $options['muscle'][$filters['muscle']] ?? $filters['muscle'] }}" class="mx-auto mt-2 h-48 w-full rounded-lg bg-slate-50 object-contain">@endif<p class="mt-2 text-center text-sm font-bold text-violet-800">{{ $options['muscle'][$filters['muscle']] ?? $filters['muscle'] }}</p></div>@endif
+                <div class="rounded-xl border border-slate-100 bg-white p-3"><p class="text-sm font-extrabold text-slate-700">Nivel</p><div class="mt-2 flex flex-wrap gap-2">@foreach($options['difficulty'] as $levelId => $levelLabel)<button type="button" wire:click="$set('filters.difficulty', '{{ $levelId }}')" class="rounded-full px-3 py-1 text-xs font-semibold {{ ($filters['difficulty'] ?? 'beginner') === $levelId ? 'bg-violet-700 text-white' : 'bg-violet-50 text-violet-900' }}">{{ $levelLabel }}</button>@endforeach</div></div>
+                @if($filters['muscle'] ?? '')<div class="divide-y divide-slate-100">@foreach($results as $exercise)@php($inList = in_array($exercise->id, array_column($currentDay['items'], 'exercise_id')))<article wire:key="group-exercise-{{ $exercise->id }}" class="flex gap-3 py-3"><button type="button" wire:click="$set('detail', {{ $detail === $exercise->id ? 'null' : $exercise->id }})" class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100">@if($exercise->thumbnail())<img src="{{ $exercise->thumbnail() }}" alt="{{ $exercise->name_es }}" class="h-full w-full object-contain">@else<span class="text-center text-[10px] text-slate-500">Sin imagen</span>@endif</button><div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-2"><button type="button" wire:click="$set('detail', {{ $detail === $exercise->id ? 'null' : $exercise->id }})" class="text-left text-sm font-bold">{{ $exercise->name_es }}</button><button type="button" wire:click="add({{ $exercise->id }})" @disabled($inList) class="shrink-0 rounded-xl bg-violet-50 px-3 py-2 text-xs font-bold text-violet-800 disabled:text-teal-700">{{ $inList ? 'Agregado' : 'Agregar' }}</button></div><p class="mt-1 text-xs text-slate-500">{{ $exercise->is_bodyweight ? 'Peso corporal' : ($tools[$exercise->equipment] ?? 'Equipo no especificado') }}</p>@if($detail === $exercise->id)<div class="mt-3 rounded-xl bg-slate-50 p-3"><div class="grid grid-cols-3 gap-2">@forelse($exercise->illustrations() as $variant => $image)<img src="{{ $image }}" alt="{{ $exercise->name_es }} {{ $variant }}" class="h-24 w-full rounded-lg bg-white object-contain">@empty<span class="col-span-3 text-xs text-slate-500">Sin imágenes adicionales</span>@endforelse</div>@if($exercise->description_es)<p class="mt-3 text-sm text-slate-600">{{ $exercise->description_es }}</p>@endif@if($exercise->instructions_es)<ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-600">@foreach($exercise->instructions_es as $step)<li>{{ $step }}</li>@endforeach</ol>@endif</div>@endif</div></article>@endforeach</div>{{ $results->links() }}@else<div class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">Selecciona un músculo primario para ver sus ejercicios.</div>@endif
+            @else
+                <div class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">Selecciona una zona corporal para comenzar.</div>
+            @endif
+        </section>
+    @endif
+
+    <div class="sticky bottom-20 z-10 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"><button type="button" wire:click="save" wire:loading.attr="disabled" wire:target="save" class="w-full rounded-xl bg-[#6941e7] px-4 py-3 font-bold text-white shadow-sm disabled:opacity-60">Guardar rutina</button>@if($dirty)<button type="button" wire:click="requestDiscard" class="mt-2 w-full text-sm text-slate-600">Descartar cambios</button>@endif</div>
 </div>

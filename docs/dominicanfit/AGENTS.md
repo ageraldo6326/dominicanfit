@@ -13,14 +13,14 @@ Estas instrucciones aplican al proyecto Laravel desde la raíz que contiene `art
 
 Para implementar el MVP, lee los siguientes archivos relativos a la raíz.
 
-| Archivo | Uso |
-|---|---|
-| `docs/dominicanfit/SDD.md` | Alcance, reglas RF-01 a RF-08, datos y criterios de aceptación. |
-| `docs/dominicanfit/LIVEWIRE.md` | Componentes, interacción y pruebas LW-01 a LW-08. |
-| `docs/dominicanfit/PLAN.md` | Orden de las fases y entregables. |
-| `docs/dominicanfit/diseno/README.md` y `docs/dominicanfit/diseno/tema.css` | Recursos gráficos, Manrope, colores y medidas. |
+| Archivo                                                                                  | Uso                                                                                                             |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `docs/dominicanfit/SDD.md`                                                               | Alcance, reglas RF-01 a RF-08, datos y criterios de aceptación.                                                 |
+| `docs/dominicanfit/LIVEWIRE.md`                                                          | Componentes, interacción y pruebas LW-01 a LW-08.                                                               |
+| `docs/dominicanfit/PLAN.md`                                                              | Orden de las fases y entregables.                                                                               |
+| `docs/dominicanfit/diseno/README.md` y `docs/dominicanfit/diseno/tema.css`               | Recursos gráficos, Manrope, colores y medidas.                                                                  |
 | `docs/dominicanfit/referencia/index.html` y `docs/dominicanfit/referencia/interfaz.html` | Referencia visual local de UI-01 a UI-07. Inspecciona las pantallas renderizadas cuando dispongas de navegador. |
-| `docs/dominicanfit/pruebas/casos.json` | Datos y resultados esperados de las pruebas de cálculo. |
+| `docs/dominicanfit/pruebas/casos.json`                                                   | Datos y resultados esperados de las pruebas de cálculo.                                                         |
 
 Si falta un archivo, localízalo antes de asumir que no existe. Informa qué parte no se puede verificar y continúa con lo que sí esté definido. Usa el SDD para la lógica y las referencias para el diseño. Conserva las decisiones explícitas posteriores del usuario.
 
@@ -34,6 +34,8 @@ Si falta un archivo, localízalo antes de asumir que no existe. Informa qué par
 - Permite registrar el porcentaje de máquina con una ficha básica. Para estimar por peso usa el mismo servicio PHP de cálculo en la vista previa y al guardar. Valida siempre en el servidor. Compara mediciones del mismo método en puntos porcentuales.
 - Autentica y autoriza cada operación por usuario. Aplica Policies, relaciones Eloquent y validación Livewire. Una medición por usuario, fecha y método. Protege esa regla con un índice único de MySQL.
 - Las confirmaciones y notificaciones de acciones deben usar una interfaz Livewire/Blade accesible y consistente, con modal explícito para aceptar o rechazar. No usar `window.confirm`, `window.alert`, `prompt` ni `wire:confirm` en la aplicación. Reutilizar el componente global de confirmación antes de crear otro diálogo.
+- This is a mobile first app, so it must look and be handle as a native mobile app, menu, simplicity, friendly, very close to the look and feel of a mobile app.
+- Es importante que la sensacion del usuario sea que esta en una aplicacion mobil, ya que esta app sera usada principalmente mediante celular, que sea simple, amigable, de facil uso, usando componentes UI proximos a los que se usan en una aplicacion nativa de aplicaciones nativas para celulares.
 
 ## Ejecución y continuidad
 

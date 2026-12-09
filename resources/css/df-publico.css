@@ -91,6 +91,7 @@
 .dfp-scene .dfp-her{top:13%;right:5%}
 .dfp-access{padding:48px}
 .dfp-inner{width:100%;max-width:424px}
+.dfp-register .dfp-inner{max-width:680px}
 .dfp-mini{display:none}
 .dfp-back{font-size:14px;color:var(--muted);font-weight:650;min-height:30px;margin-bottom:36px}
 .dfp-back svg{height:17px;width:17px}
@@ -101,6 +102,8 @@
 .dfp-input{border-radius:12px;border:1px solid #dcdce9;color:#83849a;padding-left:16px;background:white;gap:12px}
 .dfp-input svg{width:20px;height:20px;flex:none}
 .dfp-input input{appearance:none;min-width:0;color:var(--ink);font-size:16px;flex:1;padding:15px 12px 15px 0;background:none;border:0;border-radius:12px;box-shadow:none;outline:none;line-height:1.5}
+.dfp-input input:focus-visible{outline:none}
+.dfp-input select{appearance:none;min-width:0;width:100%;color:var(--ink);font-size:16px;padding:15px 12px 15px 0;background:none;border:0;border-radius:12px;outline:none;line-height:1.5}
 .dfp-input input::placeholder{color:#86869b;opacity:1}
 .dfp-input:focus-within{border-color:var(--purple);box-shadow:0 0 0 3px #6941e71a;color:var(--purple)}
 .dfp-input:has([aria-invalid=true]){border-color:#bf304f}
@@ -114,6 +117,15 @@
 .dfp-error{background:#fff1f3;color:#ac2341}
 .dfp-status{background:#eafaf5;color:#00715d}
 .dfp-form button:disabled{cursor:default}
+.dfp-register-section{display:grid;gap:16px;margin-bottom:28px}
+.dfp-register-section h2{font-size:16px;font-weight:800;color:var(--purple);margin:0}
+.dfp-register-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dfp-register .dfp-field+.dfp-field{margin-top:0}
+.dfp-field label span{font-size:13px;color:var(--muted);font-weight:500}
+.dfp-choice-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dfp-choice{min-height:50px;border:1px solid #dcdce9;border-radius:12px;background:white;color:var(--ink);font-size:15px;font-weight:700}
+.dfp-choice:hover,.dfp-choice.is-selected{border-color:var(--purple);background:var(--violet);color:var(--purple)}
+.dfp-register .dfp-join{margin-top:24px}
 @media(max-width:1100px){
  .dfp-wrap{width:92%}.dfp-nav{gap:20px}.dfp-actions{gap:17px}.dfp-brand{font-size:22px;gap:6px}.dfp-brand img{width:34px}
  .dfp-grid{min-height:500px;grid-template-columns:47% 53%}.dfp-art{width:103%}
@@ -152,3 +164,4 @@
  .dfp-buttons .dfp-btn{padding:0 13px;font-size:14px}.dfp-stat{transform:scale(.6)}.dfp-streak{transform:scale(.54)}
  .dfp-access{padding-inline:16px}.dfp-remember{font-size:13px}.dfp-footer .dfp-brand{font-size:16px}
 }
+@media(max-width:740px){.dfp-register-grid{grid-template-columns:1fr}.dfp-register-section{margin-bottom:24px}}

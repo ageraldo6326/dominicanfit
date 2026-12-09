@@ -8,9 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('profiles', function (Blueprint $table): void {
-            $table->dropColumn('weight_value');
-        });
+        if (Schema::hasColumn('profiles', 'weight_value')) {
+            Schema::table('profiles', function (Blueprint $table): void {
+                $table->dropColumn('weight_value');
+            });
+        }
     }
 
     public function down(): void

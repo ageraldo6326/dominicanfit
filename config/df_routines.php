@@ -41,4 +41,14 @@ return [
             ['file' => 'DominicanFit Forearm Muscle Guide-3.png', 'title' => 'Antebrazos'],
         ],
     ],
+    'muscles_by_body_part' => [
+        'chest' => ['pectoralis_major', 'serratus_anterior'],
+        'back' => ['latissimus_dorsi', 'trapezius', 'rhomboids', 'erector_spinae', 'infraspinatus_teres_minor'],
+        'shoulders' => ['anterior_deltoid', 'lateral_deltoid', 'posterior_deltoid'],
+        'core' => ['rectus_abdominis', 'obliques', 'transverse_abdominis'],
+        'upper_legs' => ['quadriceps', 'hamstrings', 'gluteus_maximus', 'gluteus_medius', 'hip_flexors', 'adductors', 'abductors'],
+        'lower_legs' => ['gastrocnemius', 'soleus', 'tibialis_anterior'],
+        'upper_arms' => ['biceps_brachii', 'brachialis', 'triceps_brachii'],
+        'lower_arms' => ['brachioradialis', 'forearm_flexors', 'forearm_extensors'],
+    ],
 ];

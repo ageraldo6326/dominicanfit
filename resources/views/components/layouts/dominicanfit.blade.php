@@ -9,7 +9,7 @@
     @fluxAppearance
 </head>
 <body class="min-h-screen bg-df-background font-df text-df-ink antialiased">
-    <header class="h-20 border-b border-df-border bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <header class="sticky top-0 z-30 h-20 border-b border-df-border bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div class="df-contenido flex h-full items-center justify-between gap-4">
             <a href="{{ route('resumen') }}" class="flex items-center gap-2 font-extrabold tracking-tight" wire:navigate>
                 <img src="{{ asset('dominicanfit/marca.svg') }}" class="h-9 w-9" alt="">
@@ -24,9 +24,20 @@
             </nav>
             <div class="flex items-center gap-3">
                 <flux:button x-data x-on:click="$flux.dark = ! $flux.dark" icon="moon" variant="subtle" square aria-label="Cambiar modo oscuro" />
-                <button type="button" wire:click="$dispatch('open-profile')" class="flex h-10 w-10 items-center justify-center rounded-full bg-df-lavender text-sm font-extrabold text-df-action" aria-label="Abrir mi ficha">
-                    {{ auth()->user()->initials() }}
+                <button type="button" wire:click="$dispatch('open-profile')" class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-df-lavender text-sm font-extrabold text-df-action" aria-label="Abrir mi ficha">
+                    @if (auth()->user()->profile?->avatar_path)
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url(auth()->user()->profile->avatar_path) }}" alt="" class="size-full object-cover" style="object-position: {{ auth()->user()->profile->avatar_position_x ?? 50 }}% {{ auth()->user()->profile->avatar_position_y ?? 50 }}%">
+                    @else
+                        {{ auth()->user()->initials() }}
+                    @endif
                 </button>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="inline-flex h-10 items-center gap-2 rounded-xl px-2 text-sm font-bold text-df-muted transition hover:bg-df-lavender hover:text-df-action sm:px-3" aria-label="Salir de la aplicación">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg>
+                        <span class="hidden sm:inline">Salir</span>
+                    </button>
+                </form>
             </div>
         </div>
     </header>

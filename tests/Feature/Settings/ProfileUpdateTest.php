@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Volt;
 
 test('profile page is displayed', function () {
@@ -12,6 +14,31 @@ test('profile page is displayed', function () {
         ->assertSee('Datos físicos')
         ->assertSee('Clave de acceso')
         ->assertDontSee('Platform');
+});
+
+test('users can upload and preview a profile photo', function () {
+    Storage::fake('public');
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    $photo = UploadedFile::fake()->image('profile-photo.png');
+
+    $response = Volt::test('settings.profile')
+        ->set('avatar', $photo)
+        ->set('avatarPositionX', 35)
+        ->set('avatarPositionY', 65)
+        ->call('updateProfilePhoto');
+
+    $response->assertHasNoErrors();
+
+    $avatarPath = $user->refresh()->profile->avatar_path;
+
+    Storage::disk('public')->assertExists($avatarPath);
+    expect($avatarPath)->toStartWith('avatars/')
+        ->and(Storage::disk('public')->size($avatarPath))->toBeLessThanOrEqual(2_097_152)
+        ->and($user->profile->avatar_position_x)->toBe(35)
+        ->and($user->profile->avatar_position_y)->toBe(65);
 });
 
 test('profile information and physical data can be updated together', function () {

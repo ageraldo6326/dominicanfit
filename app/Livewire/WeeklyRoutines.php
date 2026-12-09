@@ -2,12 +2,13 @@
 
 namespace App\Livewire;
 
-use App\Actions\Routines\SaveRoutineDay;
+use App\Actions\Routines\SaveRoutine;
 use App\Models\RepdbExercise;
 use App\Models\Routine;
-use App\Models\RoutineWeekday;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -20,26 +21,26 @@ class WeeklyRoutines extends Component
     use WithPagination;
 
     #[Locked]
-    public int $weekday = 1;
-
-    #[Locked]
-    public int $dayVersion = 0;
-
-    #[Locked]
     public ?int $routineId = null;
 
     #[Locked]
     public ?int $routineVersion = null;
 
-    #[Locked]
     public string $mode = 'new';
 
-    #[Locked]
     public bool $dirty = false;
 
     public string $name = '';
 
-    public array $items = [];
+    public string $startDate = '';
+
+    public string $endDate = '';
+
+    public int $selectedDay = 1;
+
+    public array $routineDays = [];
+
+    public string $musclesText = '';
 
     public string $search = '';
 
@@ -49,11 +50,13 @@ class WeeklyRoutines extends Component
 
     public ?int $detail = null;
 
+    public ?int $viewingRoutineId = null;
+
     public ?int $pendingDay = null;
 
-    public ?string $pendingChoice = null;
-
     public string $pendingAction = '';
+
+    public ?int $pendingRoutineId = null;
 
     public function boot(): void
     {
@@ -62,7 +65,11 @@ class WeeklyRoutines extends Component
 
     public function mount(): void
     {
-        $this->selectDay(now('America/Santo_Domingo')->dayOfWeekIso);
+        $today = CarbonImmutable::now('America/Santo_Domingo');
+        $this->startDate = $today->toDateString();
+        $this->endDate = $today->addDays(29)->toDateString();
+        $this->filters['difficulty'] = 'beginner';
+        $this->initializeRoutineDays();
     }
 
     private function mine()
@@ -70,83 +77,222 @@ class WeeklyRoutines extends Component
         return auth()->user()->routines();
     }
 
-    private function loadDraft(?Routine $routine, string $mode): void
+    private function duration(): int
     {
+        return max(1, min(366, CarbonImmutable::parse($this->startDate)->diffInDays(CarbonImmutable::parse($this->endDate)) + 1));
+    }
+
+    private function routineDayCount(): int
+    {
+        return 7;
+    }
+
+    private function initializeRoutineDays(array $existing = []): void
+    {
+        $byNumber = collect($existing)->keyBy('day_number');
+        $this->routineDays = [];
+        for ($dayNumber = 1; $dayNumber <= $this->routineDayCount(); $dayNumber++) {
+            $day = $byNumber->get($dayNumber);
+            $this->routineDays[] = [
+                'day_number' => $dayNumber,
+                'is_rest' => (bool) ($day['is_rest'] ?? false),
+                'muscles' => $day['muscles'] ?? [],
+                'items' => $day['items'] ?? [],
+            ];
+        }
+        $this->selectedDay = min($this->selectedDay, $this->routineDayCount());
+        $this->syncMusclesText();
+    }
+
+    private function loadRoutine(Routine $routine): void
+    {
+        $routine->load('days.exercises');
+        $this->routineId = $routine->id;
+        $this->routineVersion = $routine->version;
+        $this->mode = 'edit';
+        $this->name = $routine->name;
+        $this->startDate = $routine->start_date?->toDateString() ?? CarbonImmutable::now()->toDateString();
+        $this->endDate = $routine->end_date?->toDateString() ?? CarbonImmutable::parse($this->startDate)->addDays(max(0, $routine->days->count() - 1))->toDateString();
+        $this->selectedDay = 1;
+        $this->initializeRoutineDays($routine->days->map(fn ($day): array => [
+            'day_number' => $day->day_number,
+            'is_rest' => $day->is_rest,
+            'muscles' => $day->muscles ?? [],
+            'items' => $day->exercises->map(fn ($exercise): array => [
+                'exercise_id' => $exercise->id,
+                'sets' => $exercise->pivot->sets,
+                'reps' => $exercise->pivot->reps,
+                'reps_max' => $exercise->pivot->reps_max,
+                'seconds' => $exercise->pivot->seconds,
+                'rest_seconds' => $exercise->pivot->rest_seconds,
+            ])->values()->all(),
+        ])->all());
         $this->resetValidation();
-        $this->mode = $mode;
-        $this->routineId = $routine?->id;
-        $this->routineVersion = $routine?->version;
-        $this->name = $routine?->name ?? '';
-        $this->items = $routine ? $routine->exercises->map(fn ($e) => [
-            'exercise_id' => $e->id, 'sets' => $e->pivot->sets, 'reps' => $e->pivot->reps,
-            'seconds' => $e->pivot->seconds, 'rest_seconds' => $e->pivot->rest_seconds,
-        ])->values()->all() : [];
-        $this->detail = null;
         $this->dirty = false;
+        $this->viewingRoutineId = null;
+    }
+
+    public function newRoutine(): void
+    {
+        $today = CarbonImmutable::now('America/Santo_Domingo');
+        $this->routineId = null;
+        $this->routineVersion = null;
+        $this->mode = 'new';
+        $this->name = '';
+        $this->startDate = $today->toDateString();
+        $this->endDate = $today->addDays(29)->toDateString();
+        $this->selectedDay = 1;
+        $this->initializeRoutineDays();
+        $this->dirty = true;
+        $this->viewingRoutineId = null;
     }
 
     public function requestSelectDay(int $day): void
     {
-        if ($this->dirty) {
-            $this->pendingDay = $day;
-            $this->pendingChoice = null;
-            $this->askToDiscard('Cambiar de día', 'Tienes cambios sin guardar. Si continúas, se descartará este borrador.');
-
-            return;
-        }
-
-        $this->selectDay($day, true);
+        $this->selectDay($day);
     }
 
     public function selectDay(int $day, bool $discard = false): void
     {
-        abort_unless($day >= 1 && $day <= 7, 422);
-        if ($this->dirty && ! $discard) {
-            $this->requestSelectDay($day);
-
-            return;
-        }
-        $slot = RoutineWeekday::where('user_id', auth()->id())->where('weekday', (string) $day)->first();
-        $this->weekday = $day;
-        $this->dayVersion = $slot?->version ?? 0;
-        $this->loadDraft($slot?->routine_id ? $this->mine()->findOrFail($slot->routine_id) : null,
-            ! $slot ? 'new' : ($slot->routine_id ? 'edit' : 'rest'));
-        $this->clearFilters();
+        abort_unless($day >= 1 && $day <= $this->routineDayCount(), 422);
+        $this->selectedDay = $day;
+        $this->syncMusclesText();
+        $this->detail = null;
     }
 
-    public function requestChoose(string $choice): void
+    public function updatedStartDate(): void
     {
-        if ($this->dirty) {
-            $this->pendingChoice = $choice;
-            $this->pendingDay = null;
-            $this->askToDiscard('Cambiar de selección', 'Tienes cambios sin guardar. Si continúas, se descartará este borrador.');
-
-            return;
-        }
-
-        $this->choose($choice, true);
+        $this->resizeDays();
     }
 
-    public function choose(string $choice, bool $discard = false): void
+    public function updatedEndDate(): void
     {
-        if ($this->dirty && ! $discard) {
-            $this->requestChoose($choice);
+        $this->resizeDays();
+    }
+
+    private function resizeDays(): void
+    {
+        if (! strtotime($this->startDate) || ! strtotime($this->endDate) || $this->endDate < $this->startDate) {
+            $this->dirty = true;
 
             return;
         }
-        if (in_array($choice, ['new', 'rest'], true)) {
-            $this->loadDraft(null, $choice);
-        } else {
-            abort_unless(ctype_digit($choice), 422);
-            $this->loadDraft($this->mine()->findOrFail((int) $choice), 'reuse');
+        $this->initializeRoutineDays($this->routineDays);
+        $this->dirty = true;
+    }
+
+    public function updatedMusclesText(string $value): void
+    {
+        $groupName = trim($value);
+        $this->routineDays[$this->selectedDay - 1]['muscles'] = $groupName === '' ? [] : [$groupName];
+        $this->dirty = true;
+    }
+
+    public function updatedName(): void
+    {
+        $this->dirty = true;
+    }
+
+    public function updatedRoutineDays(): void
+    {
+        $this->dirty = true;
+    }
+
+    private function syncMusclesText(): void
+    {
+        $this->musclesText = collect($this->routineDays[$this->selectedDay - 1]['muscles'] ?? [])->join(', ');
+    }
+
+    public function toggleRest(): void
+    {
+        $index = $this->selectedDay - 1;
+        $this->routineDays[$index]['is_rest'] = ! $this->routineDays[$index]['is_rest'];
+        if ($this->routineDays[$index]['is_rest']) {
+            $this->routineDays[$index]['items'] = [];
         }
         $this->dirty = true;
     }
 
+    public function add(int $id): void
+    {
+        $index = $this->selectedDay - 1;
+        abort_unless(! $this->routineDays[$index]['is_rest'], 422);
+        RepdbExercise::findOrFail($id);
+        if (in_array($id, array_column($this->routineDays[$index]['items'], 'exercise_id'))) {
+            return;
+        }
+        $this->routineDays[$index]['items'][] = ['exercise_id' => $id, 'sets' => 4, 'reps' => 8, 'reps_max' => 12, 'seconds' => null, 'rest_seconds' => null];
+        $this->dirty = true;
+    }
+
+    public function remove(int $index): void
+    {
+        $dayIndex = $this->selectedDay - 1;
+        abort_unless(isset($this->routineDays[$dayIndex]['items'][$index]), 422);
+        array_splice($this->routineDays[$dayIndex]['items'], $index, 1);
+        $this->dirty = true;
+    }
+
+    public function move(int $index, int $delta): void
+    {
+        $items = &$this->routineDays[$this->selectedDay - 1]['items'];
+        $next = $index + $delta;
+        if (abs($delta) === 1 && isset($items[$index], $items[$next])) {
+            [$items[$index], $items[$next]] = [$items[$next], $items[$index]];
+            $this->dirty = true;
+        }
+    }
+
+    public function save(SaveRoutine $action): void
+    {
+        $routine = $action->handle(auth()->user(), [
+            'routineId' => $this->routineId,
+            'routineVersion' => $this->routineVersion,
+            'name' => $this->name,
+            'startDate' => $this->startDate,
+            'endDate' => $this->endDate,
+            'days' => $this->routineDays,
+        ]);
+        $this->loadRoutine($routine);
+        session()->flash('df_routine_saved', 'Rutina guardada.');
+    }
+
+    public function viewRoutine(int $routineId): void
+    {
+        $this->viewingRoutineId = $this->viewingRoutineId === $routineId
+            ? null
+            : ($this->mine()->whereKey($routineId)->exists() ? $routineId : null);
+    }
+
+    public function editRoutine(int $routineId): void
+    {
+        $this->loadRoutine($this->mine()->findOrFail($routineId));
+        $this->dirty = true;
+    }
+
+    public function requestDeleteRoutine(int $routineId): void
+    {
+        $routine = $this->mine()->findOrFail($routineId);
+        $this->pendingDay = null;
+        $this->pendingAction = 'delete';
+        $this->pendingRoutineId = $routine->id;
+        $this->askToDiscard('Eliminar rutina', "Se eliminará «{$routine->name}» y todos sus días y ejercicios.", 'Eliminar');
+    }
+
+    public function deleteRoutine(int $routineId): void
+    {
+        $routine = $this->mine()->findOrFail($routineId);
+        Gate::forUser(auth()->user())->authorize('delete', $routine);
+        $routine->delete();
+        $this->pendingRoutineId = null;
+        $this->viewingRoutineId = null;
+        $this->newRoutine();
+        $this->dirty = false;
+        session()->flash('df_routine_saved', 'Rutina eliminada.');
+    }
+
     public function requestDiscard(): void
     {
-        $this->pendingDay = null;
-        $this->pendingChoice = null;
         $this->pendingAction = 'discard';
         $this->askToDiscard('Descartar cambios', 'Se perderá el borrador actual y se cargará el último estado guardado.');
     }
@@ -157,80 +303,34 @@ class WeeklyRoutines extends Component
         if ($action !== 'routine-discard') {
             return;
         }
-
         $day = $this->pendingDay;
-        $choice = $this->pendingChoice;
+        $routineId = $this->pendingRoutineId;
         $pendingAction = $this->pendingAction;
         $this->pendingDay = null;
-        $this->pendingChoice = null;
+        $this->pendingRoutineId = null;
         $this->pendingAction = '';
 
-        if ($day !== null) {
+        if ($routineId !== null) {
+            $this->deleteRoutine($routineId);
+        } elseif ($day !== null) {
             $this->selectDay($day, true);
-        } elseif ($choice !== null) {
-            $this->choose($choice, true);
+        } elseif ($pendingAction === 'discard' && $this->routineId !== null) {
+            $this->loadRoutine($this->mine()->findOrFail($this->routineId));
         } elseif ($pendingAction === 'discard') {
-            $this->selectDay($this->weekday, true);
+            $this->newRoutine();
+            $this->dirty = false;
         }
     }
 
-    private function askToDiscard(string $title, string $message): void
+    private function askToDiscard(string $title, string $message, string $confirmLabel = 'Continuar'): void
     {
-        $this->dispatch('open-confirmation',
-            action: 'routine-discard',
-            title: $title,
-            message: $message,
-            confirmLabel: 'Descartar',
-        );
-    }
-
-    public function customize(bool $copy = true): void
-    {
-        abort_unless($this->routineId !== null, 422);
-        if ($copy) {
-            $this->routineId = $this->routineVersion = null;
-            $this->mode = 'new';
-            $this->name = '';
-        } else {
-            $this->mode = 'edit';
-        }
-        $this->dirty = true;
-    }
-
-    public function updated(string $property): void
-    {
-        if (str_starts_with($property, 'items.') || $property === 'name') {
-            $this->dirty = true;
-        } else {
-            $this->resetPage();
-        }
-    }
-
-    public function updatedName(mixed $value): void
-    {
-        $this->dirty = true;
-    }
-
-    public function updatedItems(mixed $value): void
-    {
-        $this->dirty = true;
-    }
-
-    public function updatedFiltersBodyPart(mixed $value): void
-    {
-        $bodyPart = is_string($value) ? $value : '';
-        $availableMuscles = $this->muscleIdsForBodyPart($bodyPart);
-
-        if (! in_array($this->filters['muscle'] ?? '', $availableMuscles, true)) {
-            $this->filters['muscle'] = '';
-        }
-
-        $this->resetPage();
+        $this->dispatch('open-confirmation', action: 'routine-discard', title: $title, message: $message, confirmLabel: $confirmLabel);
     }
 
     public function clearFilters(): void
     {
         $this->reset('filters', 'search', 'withoutExtra', 'detail');
+        $this->filters['difficulty'] = 'beginner';
         $this->resetPage();
     }
 
@@ -240,53 +340,32 @@ class WeeklyRoutines extends Component
             return [];
         }
 
-        return RepdbExercise::query()
-            ->where('body_part', $bodyPart)
-            ->get(['primary_muscles', 'secondary_muscles'])
-            ->flatMap(fn (RepdbExercise $exercise): array => [
-                ...($exercise->primary_muscles ?? []),
-                ...($exercise->secondary_muscles ?? []),
-            ])
-            ->filter(fn (mixed $muscle): bool => is_string($muscle) && $muscle !== '')
-            ->unique()
-            ->values()
-            ->all();
+        return config('df_routines.muscles_by_body_part.'.$bodyPart, []);
     }
 
-    public function add(int $id): void
+    public function muscleImage(?string $muscle): ?string
     {
-        abort_unless(in_array($this->mode, ['new', 'edit'], true), 422);
-        RepdbExercise::findOrFail($id);
-        if (in_array($id, array_column($this->items, 'exercise_id'))) {
-            return;
+        if ($muscle === null || ! preg_match('/^[a-z0-9_-]+$/D', $muscle)) {
+            return null;
         }
-        $this->items[] = ['exercise_id' => $id, 'sets' => null, 'reps' => null, 'seconds' => null, 'rest_seconds' => null];
-        $this->dirty = true;
+
+        $path = 'images/muscles/'.str_replace('_', '-', $muscle).'.webp';
+
+        return is_file(public_path($path)) ? asset($path) : null;
     }
 
-    public function remove(int $index): void
+    public function updatedFiltersBodyPart(mixed $value): void
     {
-        abort_unless(isset($this->items[$index]), 422);
-        array_splice($this->items, $index, 1);
-        $this->dirty = true;
-    }
-
-    public function move(int $index, int $delta): void
-    {
-        $next = $index + $delta;
-        if (abs($delta) === 1 && isset($this->items[$index], $this->items[$next])) {
-            [$this->items[$index], $this->items[$next]] = [$this->items[$next], $this->items[$index]];
-            $this->dirty = true;
+        if (! in_array($this->filters['muscle'] ?? '', $this->muscleIdsForBodyPart(is_string($value) ? $value : ''), true)) {
+            $this->filters['muscle'] = '';
         }
-    }
 
-    public function save(SaveRoutineDay $action): void
-    {
-        $action->handle(auth()->user(), $this->only([
-            'weekday', 'dayVersion', 'routineId', 'routineVersion', 'mode', 'name', 'items',
-        ]));
-        $this->selectDay($this->weekday);
-        session()->flash('df_routine_saved', 'Día guardado.');
+        $bodyPart = is_string($value) ? $value : '';
+        $bodyPartLabel = config('df_routines.filters.body_part.'.$bodyPart);
+        $this->routineDays[$this->selectedDay - 1]['muscles'] = $bodyPartLabel ? [$bodyPartLabel] : [];
+        $this->syncMusclesText();
+        $this->dirty = true;
+        $this->resetPage();
     }
 
     public function render(): View
@@ -295,14 +374,32 @@ class WeeklyRoutines extends Component
         $labels = config('df_routines');
         $tools = collect($meta['equipment'] ?? [])->mapWithKeys(fn (mixed $row, string|int $key): array => [$key => is_array($row) ? ($row['name_es'] ?? $key) : $row])->sort()->all();
         $muscles = collect($meta['muscles'] ?? [])->mapWithKeys(fn (mixed $row, string|int $key): array => [$key => is_array($row) ? ($row['name_es'] ?? $key) : $row])->sort()->all();
+        $muscles += [
+            'pectoralis_major' => 'Pectoral Mayor',
+            'serratus_anterior' => 'Serrato Anterior',
+            'latissimus_dorsi' => 'Dorsal Ancho',
+            'trapezius' => 'Trapecio',
+            'rhomboids' => 'Romboides',
+            'erector_spinae' => 'Erector Espinal',
+            'infraspinatus_teres_minor' => 'Infraespinoso y redondo menor',
+            'anterior_deltoid' => 'Deltoides Anterior',
+            'lateral_deltoid' => 'Deltoides Lateral',
+            'posterior_deltoid' => 'Deltoides Posterior',
+            'rectus_abdominis' => 'Recto Abdominal',
+            'transverse_abdominis' => 'Transverso Abdominal',
+            'gluteus_maximus' => 'Glúteo Mayor',
+            'gluteus_medius' => 'Glúteo Medio',
+            'hip_flexors' => 'Flexores de Cadera',
+            'tibialis_anterior' => 'Tibial Anterior',
+            'biceps_brachii' => 'Bíceps',
+            'triceps_brachii' => 'Tríceps',
+            'forearm_flexors' => 'Flexores del Antebrazo',
+            'forearm_extensors' => 'Extensores del Antebrazo',
+        ];
         $options = $labels['filters'];
         $options['equipment'] = ['_body' => 'Peso corporal'] + $tools;
         $selectedBodyPart = $this->filters['body_part'] ?? '';
-        $availableMuscleIds = $this->muscleIdsForBodyPart($selectedBodyPart);
-        $options['muscle'] = collect($availableMuscleIds)
-            ->mapWithKeys(fn (string $muscle): array => [$muscle => $muscles[$muscle] ?? $muscle])
-            ->sort()
-            ->all();
+        $options['muscle'] = collect($this->muscleIdsForBodyPart($selectedBodyPart))->mapWithKeys(fn (string $muscle): array => [$muscle => $muscles[$muscle] ?? $muscle])->sort()->all();
         $query = RepdbExercise::query()->orderBy('name_es')->orderBy('id');
         if (trim($this->search) !== '') {
             $query->where('name_es', 'like', '%'.mb_substr(trim($this->search), 0, 100).'%');
@@ -313,8 +410,7 @@ class WeeklyRoutines extends Component
                 continue;
             }
             if ($key === 'muscle') {
-                $query->where(fn ($q) => $q->whereJsonContains('primary_muscles', $value)
-                    ->orWhereJsonContains('secondary_muscles', $value));
+                $query->whereJsonContains('primary_muscles', $value);
             } elseif ($key === 'goals') {
                 $query->whereJsonContains('goals', $value);
             } elseif ($key === 'equipment' && $value === '_body') {
@@ -326,15 +422,21 @@ class WeeklyRoutines extends Component
         if ($this->withoutExtra) {
             $query->whereJsonLength('additional_required_equipment', 0);
         }
-        $week = RoutineWeekday::where('user_id', auth()->id())->with('routine:id,name')->get()->keyBy('weekday');
-        $selected = RepdbExercise::whereIn('id', array_column($this->items, 'exercise_id'))->get()->keyBy('id');
+        $currentItems = $this->routineDays[$this->selectedDay - 1]['items'] ?? [];
+        $selected = RepdbExercise::whereIn('id', array_column($currentItems, 'exercise_id'))->get()->keyBy('id');
+        $viewingRoutine = $this->viewingRoutineId ? $this->mine()->with('days.exercises')->find($this->viewingRoutineId) : null;
 
         return view('livewire.weekly-routines', [
-            'days' => $labels['days'], 'week' => $week, 'options' => $options, 'titles' => $labels['titles'],
-            'tools' => $tools, 'muscles' => $muscles, 'selected' => $selected,
+            'options' => $options,
+            'titles' => $labels['titles'],
+            'tools' => $tools,
+            'muscles' => $muscles,
+            'selectedBodyPart' => $selectedBodyPart,
+            'selected' => $selected,
             'muscleGuides' => $labels['muscle_guides'] ?? [],
-            'saved' => $this->mine()->orderBy('name')->get(['id', 'name']),
-            'results' => in_array($this->mode, ['new', 'edit'], true) ? $query->paginate(8) : null,
+            'saved' => $this->mine()->with('days')->orderBy('name')->get(['id', 'name', 'start_date', 'end_date', 'version']),
+            'viewingRoutine' => $viewingRoutine,
+            'results' => ! ($this->routineDays[$this->selectedDay - 1]['is_rest'] ?? false) ? $query->paginate(8) : null,
         ]);
     }
 }

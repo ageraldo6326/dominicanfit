@@ -12,7 +12,16 @@ class Profile extends Model
     /** @use HasFactory<ProfileFactory> */
     use HasFactory;
 
-    protected $fillable = ['display_name', 'birth_date', 'sex', 'height_cm', 'weight_unit'];
+    protected $fillable = [
+        'display_name',
+        'avatar_path',
+        'avatar_position_x',
+        'avatar_position_y',
+        'birth_date',
+        'sex',
+        'height_cm',
+        'weight_unit',
+    ];
 
     protected function casts(): array
     {

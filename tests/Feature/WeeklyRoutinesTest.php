@@ -2,11 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Actions\Routines\SaveRoutineDay;
+use App\Actions\Routines\SaveRoutine;
 use App\Livewire\WeeklyRoutines;
 use App\Models\RepdbExercise;
 use App\Models\Routine;
-use App\Models\RoutineWeekday;
 use App\Models\User;
 use Database\Seeders\RepdbCatalogSeeder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -21,16 +20,33 @@ class WeeklyRoutinesTest extends TestCase
 
     private User $owner;
 
-    private array $draft;
+    private int $rowExercise;
+
+    private int $pushUpExercise;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(RepdbCatalogSeeder::class);
         $this->owner = User::factory()->create();
-        $this->draft = ['mode' => 'new', 'weekday' => 1, 'dayVersion' => 0, 'name' => 'Espalda',
-            'items' => [['exercise_id' => RepdbExercise::where('repdb_id', 'bent-over-db-row')->firstOrFail()->id,
-                'sets' => 3, 'reps' => 8, 'rest_seconds' => 0]]];
+        $this->rowExercise = RepdbExercise::where('repdb_id', 'bent-over-db-row')->firstOrFail()->id;
+        $this->pushUpExercise = RepdbExercise::where('repdb_id', 'push-up')->firstOrFail()->id;
+    }
+
+    private function draft(?int $routineId = null, ?int $routineVersion = null): array
+    {
+        return [
+            'routineId' => $routineId,
+            'routineVersion' => $routineVersion,
+            'name' => 'Plan de fuerza',
+            'startDate' => '2026-12-10',
+            'endDate' => '2026-12-12',
+            'days' => [
+                ['day_number' => 1, 'is_rest' => false, 'muscles' => ['Espalda', 'Bíceps'], 'items' => [['exercise_id' => $this->rowExercise, 'sets' => 3, 'reps' => 8, 'rest_seconds' => 60]]],
+                ['day_number' => 2, 'is_rest' => true, 'muscles' => [], 'items' => []],
+                ['day_number' => 3, 'is_rest' => false, 'muscles' => ['Pecho', 'Tríceps'], 'items' => [['exercise_id' => $this->pushUpExercise, 'sets' => 3, 'reps' => 10, 'rest_seconds' => 45]]],
+            ],
+        ];
     }
 
     public function test_guests_are_redirected_from_the_routines_page(): void
@@ -40,109 +56,122 @@ class WeeklyRoutinesTest extends TestCase
 
     public function test_authenticated_users_can_reload_the_routines_page(): void
     {
-        $this->actingAs($this->owner)
-            ->get('/rutinas')
-            ->assertOk()
-            ->assertSee('Mis rutinas');
+        $this->actingAs($this->owner)->get('/rutinas')->assertOk()->assertSee('Mis rutinas');
     }
 
-    public function test_save_reuse_and_rest_leave_original_intact(): void
+    public function test_a_routine_saves_a_period_numbered_days_muscles_rest_and_exercises(): void
     {
-        $save = app(SaveRoutineDay::class);
-        $monday = $save->handle($this->owner, $this->draft);
-        $save->handle($this->owner, ['weekday' => 4, 'mode' => 'reuse', 'dayVersion' => 0,
-            'routineId' => $monday->routine_id, 'routineVersion' => 1]);
-        $this->assertDatabaseCount('routines', 1);
-        $this->assertDatabaseCount('routine_weekdays', 2);
-        $save->handle($this->owner, ['weekday' => 4, 'mode' => 'rest', 'dayVersion' => 1]);
-        $this->assertNull(RoutineWeekday::where('weekday', '4')->firstOrFail()->routine_id);
-        $this->assertEquals(8, $monday->fresh()->routine->exercises->first()->pivot->reps);
-        $this->assertEquals(0, $monday->fresh()->routine->exercises->first()->pivot->rest_seconds);
+        $routine = app(SaveRoutine::class)->handle($this->owner, $this->draft());
+
+        $this->assertSame('2026-12-10', $routine->start_date->toDateString());
+        $this->assertSame('2026-12-12', $routine->end_date->toDateString());
+        $this->assertCount(3, $routine->days);
+        $this->assertTrue($routine->days->get(1)->is_rest);
+        $this->assertSame(['Espalda', 'Bíceps'], $routine->days->first()->muscles);
+        $this->assertSame(8, $routine->days->first()->exercises->first()->pivot->reps);
+        $this->assertSame(12, $routine->days->first()->exercises->first()->pivot->reps_max);
+        $this->assertSame(3, $routine->days->first()->exercises->first()->pivot->sets);
+        $this->assertSame(1, $routine->days->last()->exercises->count());
     }
 
-    public function test_cannot_assign_another_users_routine(): void
+    public function test_the_same_exercise_can_be_used_on_different_numbered_days(): void
     {
-        $save = app(SaveRoutineDay::class);
-        $slot = $save->handle($this->owner, $this->draft);
-        $other = User::factory()->create();
-        try {
-            $save->handle($other, ['weekday' => 2, 'mode' => 'reuse', 'dayVersion' => 0,
-                'routineId' => $slot->routine_id, 'routineVersion' => 1]);
-            $this->fail('Se permitió el acceso entre usuarios.');
-        } catch (ModelNotFoundException $e) {
-            $this->assertDatabaseMissing('routine_weekdays', ['user_id' => $other->id]);
-        }
+        $draft = $this->draft();
+        $draft['days'][2]['items'][0]['exercise_id'] = $this->rowExercise;
+
+        $routine = app(SaveRoutine::class)->handle($this->owner, $draft);
+
+        $this->assertSame($this->rowExercise, $routine->days->first()->exercises->first()->id);
+        $this->assertSame($this->rowExercise, $routine->days->last()->exercises->first()->id);
     }
 
-    public function test_stale_day_cannot_overwrite_a_newer_save(): void
+    public function test_adding_an_exercise_uses_four_sets_and_an_eight_to_twelve_rep_range(): void
     {
-        $save = app(SaveRoutineDay::class);
-        $save->handle($this->owner, $this->draft);
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->call('add', $this->rowExercise)
+            ->assertSet('routineDays.0.items.0.sets', 4)
+            ->assertSet('routineDays.0.items.0.reps', 8)
+            ->assertSet('routineDays.0.items.0.reps_max', 12);
+    }
+
+    public function test_saved_routine_can_be_viewed_edited_and_deleted(): void
+    {
+        $routine = app(SaveRoutine::class)->handle($this->owner, $this->draft());
+
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->call('viewRoutine', $routine->id)
+            ->assertViewHas('viewingRoutine', fn (Routine $viewed): bool => $viewed->id === $routine->id && $viewed->days->count() === 3)
+            ->assertSee('Grupo: Espalda')
+            ->call('editRoutine', $routine->id)
+            ->assertSet('routineId', $routine->id)
+            ->assertSet('routineDays.0.items.0.reps', 8)
+            ->call('deleteRoutine', $routine->id);
+
+        $this->assertDatabaseMissing('routines', ['id' => $routine->id]);
+        $this->assertDatabaseMissing('routine_days', ['routine_id' => $routine->id]);
+    }
+
+    public function test_deleting_a_routine_takes_priority_over_a_stale_pending_day(): void
+    {
+        $routine = app(SaveRoutine::class)->handle($this->owner, $this->draft());
+
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->set('pendingDay', 2)
+            ->call('requestDeleteRoutine', $routine->id)
+            ->call('handleConfirmation', 'routine-discard');
+
+        $this->assertDatabaseMissing('routines', ['id' => $routine->id]);
+    }
+
+    public function test_catalog_shows_the_selected_body_part_guide_without_the_muscle_entry_field(): void
+    {
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->set('filters.body_part', 'chest')
+            ->assertSet('routineDays.0.muscles', ['Pecho'])
+            ->assertSet('filters.difficulty', 'beginner')
+            ->assertSee('Pecs and serratus chest guide-2.png')
+            ->assertSee('Pectoral Mayor')
+            ->assertDontSee('Dorsal Ancho')
+            ->assertSee('Nivel')
+            ->assertSee('Principiante')
+            ->assertDontSee('Todos')
+            ->assertDontSee('Equipo principal')
+            ->assertDontSee('Categoría')
+            ->assertDontSee('Objetivo')
+            ->assertDontSee('Músculos del día');
+    }
+
+    public function test_new_routine_days_are_training_days_until_rest_is_enabled(): void
+    {
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->assertCount('routineDays', 7)
+            ->assertSet('routineDays.0.is_rest', false)
+            ->assertSet('routineDays.1.is_rest', false)
+            ->call('selectDay', 2)
+            ->call('toggleRest')
+            ->assertSet('routineDays.1.is_rest', true)
+            ->call('toggleRest')
+            ->assertSet('routineDays.1.is_rest', false);
+    }
+
+    public function test_users_cannot_edit_or_delete_another_users_routine(): void
+    {
+        $routine = app(SaveRoutine::class)->handle($this->owner, $this->draft());
+        $otherUser = User::factory()->create();
+        $draft = $this->draft($routine->id, $routine->version);
+
+        $this->actingAs($otherUser);
+        $this->expectException(ModelNotFoundException::class);
+        app(SaveRoutine::class)->handle($otherUser, $draft);
+    }
+
+    public function test_a_plan_rejects_missing_days_and_training_days_without_exercises(): void
+    {
+        $draft = $this->draft();
+        $draft['days'][1]['is_rest'] = false;
+        $draft['days'][1]['items'] = [];
+
         $this->expectException(ValidationException::class);
-        $save->handle($this->owner, ['weekday' => 1, 'dayVersion' => 0, 'mode' => 'rest']);
-    }
-
-    public function test_invalid_entries_do_not_create_partial_routines(): void
-    {
-        $save = app(SaveRoutineDay::class);
-        $row = $this->draft['items'][0];
-        foreach ([[], [$row, $row], [$row + ['seconds' => 30]], [['exercise_id' => -1]]] as $items) {
-            try {
-                $save->handle($this->owner, array_replace($this->draft, ['items' => $items]));
-                $this->fail('Se aceptó un borrador inválido.');
-            } catch (ValidationException $e) {
-                $this->assertDatabaseCount('routines', 0);
-                $this->assertDatabaseCount('routine_weekdays', 0);
-            }
-        }
-    }
-
-    public function test_filters_order_reload_and_copy(): void
-    {
-        $this->actingAs($this->owner);
-        $row = $this->draft['items'][0]['exercise_id'];
-        $push = RepdbExercise::where('repdb_id', 'push-up')->firstOrFail()->id;
-        Livewire::test(WeeklyRoutines::class)->call('selectDay', 1)
-            ->set('filters.equipment', 'dumbbell')->set('filters.body_part', 'back')
-            ->assertViewHas('muscleGuides', fn (array $guides): bool => $guides['back'][0]['file'] === 'DominicanFit back muscle selector-5.png')
-            ->assertViewHas('options', fn (array $options): bool => count($options['muscle']) > 0)
-            ->assertViewHas('results', fn ($p) => $p->total() === 14)
-            ->set('withoutExtra', true)->assertViewHas('results', fn ($p) => $p->total() === 11)
-            ->set('name', 'Día A')->call('add', $row)->call('clearFilters')->call('add', $push)
-            ->call('move', 1, -1)->call('save')->assertHasNoErrors();
-        Livewire::test(WeeklyRoutines::class)->call('selectDay', 1)
-            ->assertSet('name', 'Día A')->assertSet('items.0.exercise_id', $push)
-            ->call('selectDay', 3)->call('choose', (string) Routine::firstOrFail()->id)
-            ->call('customize', true)->set('name', 'Día B')->call('remove', 0)
-            ->call('save')->assertHasNoErrors();
-        $this->assertDatabaseCount('routines', 2);
-        $this->assertSame(2, Routine::where('name', 'Día A')->firstOrFail()->exercises()->count());
-    }
-
-    public function test_muscle_filter_matches_primary_and_secondary_muscles(): void
-    {
-        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
-            ->set('filters.body_part', 'back')
-            ->set('filters.muscle', 'erector_spinae')
-            ->assertViewHas('results', fn ($p): bool => $p->total() > 0
-                && $p->getCollection()->every(
-                    fn (RepdbExercise $exercise): bool => in_array('erector_spinae', [
-                        ...$exercise->primary_muscles,
-                        ...$exercise->secondary_muscles,
-                    ], true)
-                ));
-    }
-
-    public function test_unsaved_changes_request_confirmation_before_changing_day(): void
-    {
-        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
-            ->set('name', 'Borrador')
-            ->assertSet('dirty', true)
-            ->call('requestSelectDay', 2)
-            ->assertSet('weekday', 2)
-            ->assertSet('name', 'Borrador')
-            ->assertDispatched('open-confirmation', action: 'routine-discard')
-            ->call('handleConfirmation', 'other-action')
-            ->assertSet('name', 'Borrador');
+        app(SaveRoutine::class)->handle($this->owner, $draft);
     }
 }
