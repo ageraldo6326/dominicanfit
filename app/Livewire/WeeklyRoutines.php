@@ -56,6 +56,8 @@ class WeeklyRoutines extends Component
 
     public ?int $viewingRoutineId = null;
 
+    public int $viewingDay = 1;
+
     public ?int $pendingDay = null;
 
     public string $pendingAction = '';
@@ -81,7 +83,7 @@ class WeeklyRoutines extends Component
             ->first();
 
         if ($latestActiveRoutine) {
-            $this->loadRoutine($latestActiveRoutine);
+            $this->openRoutineForViewing($latestActiveRoutine);
         }
     }
 
@@ -144,7 +146,22 @@ class WeeklyRoutines extends Component
         $this->resetValidation();
         $this->dirty = false;
         $this->viewingRoutineId = null;
+        $this->viewingDay = 1;
         $this->showNameModal = false;
+    }
+
+    private function openRoutineForViewing(Routine $routine): void
+    {
+        $this->mode = 'view';
+        $this->dirty = false;
+        $this->name = $routine->name;
+        $this->startDate = $routine->start_date?->toDateString() ?? '';
+        $this->endDate = $routine->end_date?->toDateString() ?? '';
+        $this->isActive = $routine->is_active;
+        $this->viewingRoutineId = $routine->id;
+        $this->viewingDay = 1;
+        $this->showNameModal = false;
+        $this->resetValidation();
     }
 
     public function newRoutine(): void
@@ -162,6 +179,7 @@ class WeeklyRoutines extends Component
         $this->initializeRoutineDays();
         $this->dirty = true;
         $this->viewingRoutineId = null;
+        $this->viewingDay = 1;
         $this->showNameModal = false;
     }
 
@@ -284,9 +302,19 @@ class WeeklyRoutines extends Component
 
     public function viewRoutine(int $routineId): void
     {
-        $this->viewingRoutineId = $this->viewingRoutineId === $routineId
-            ? null
-            : ($this->mine()->whereKey($routineId)->exists() ? $routineId : null);
+        if ($this->viewingRoutineId === $routineId) {
+            $this->viewingRoutineId = null;
+
+            return;
+        }
+
+        $this->openRoutineForViewing($this->mine()->findOrFail($routineId));
+    }
+
+    public function selectViewingDay(int $day): void
+    {
+        abort_unless($day >= 1 && $day <= $this->routineDayCount(), 422);
+        $this->viewingDay = $day;
     }
 
     public function editRoutine(int $routineId): void

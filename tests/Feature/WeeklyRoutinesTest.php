@@ -69,9 +69,15 @@ class WeeklyRoutinesTest extends TestCase
         $routine = app(SaveRoutine::class)->handle($this->owner, $this->draft());
 
         Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
-            ->assertSet('routineId', $routine->id)
+            ->assertSet('routineId', null)
             ->assertSet('name', $routine->name)
-            ->assertSet('isActive', true);
+            ->assertSet('isActive', true)
+            ->assertSet('mode', 'view')
+            ->assertSet('viewingRoutineId', $routine->id)
+            ->assertSee('Solo lectura')
+            ->assertDontSee('Guardar rutina')
+            ->call('selectViewingDay', 3)
+            ->assertSet('viewingDay', 3);
     }
 
     public function test_a_routine_can_be_deactivated_and_is_not_loaded_on_the_next_visit(): void
@@ -79,6 +85,7 @@ class WeeklyRoutinesTest extends TestCase
         $routine = app(SaveRoutine::class)->handle($this->owner, $this->draft());
 
         Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->call('editRoutine', $routine->id)
             ->assertSet('routineId', $routine->id)
             ->set('isActive', false)
             ->call('save')
@@ -144,7 +151,6 @@ class WeeklyRoutinesTest extends TestCase
         $routine = app(SaveRoutine::class)->handle($this->owner, $this->draft());
 
         Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
-            ->call('viewRoutine', $routine->id)
             ->assertViewHas('viewingRoutine', fn (Routine $viewed): bool => $viewed->id === $routine->id && $viewed->days->count() === 7)
             ->assertSee('Grupo: Espalda')
             ->call('editRoutine', $routine->id)
