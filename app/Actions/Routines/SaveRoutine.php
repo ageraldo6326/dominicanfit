@@ -24,6 +24,7 @@ final class SaveRoutine
             'name' => ['required', 'string', 'max:100'],
             'startDate' => ['required', 'date'],
             'endDate' => ['required', 'date', 'after_or_equal:startDate'],
+            'isActive' => ['required', 'boolean'],
             'days' => ['required', 'array', 'list', 'size:7'],
             'days.*' => ['required', 'array:day_number,is_rest,muscles,items'],
             'days.*.day_number' => ['required', 'integer', 'between:1,7', 'distinct'],
@@ -106,8 +107,17 @@ final class SaveRoutine
             $routine->name = $validated['name'];
             $routine->start_date = $validated['startDate'];
             $routine->end_date = $validated['endDate'];
+            $routine->is_active = $validated['isActive'];
             $routine->version = (int) $routine->version + 1;
             $routine->save();
+
+            if ($routine->is_active) {
+                Routine::whereBelongsTo($user)
+                    ->whereKeyNot($routine->getKey())
+                    ->where('is_active', true)
+                    ->update(['is_active' => false]);
+            }
+
             $routine->days()->delete();
 
             foreach ($validated['days'] as $dayData) {

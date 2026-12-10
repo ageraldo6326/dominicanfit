@@ -41,6 +41,7 @@ class WeeklyRoutinesTest extends TestCase
             'name' => 'Plan de fuerza',
             'startDate' => '2026-12-10',
             'endDate' => '2026-12-12',
+            'isActive' => true,
             'days' => [
                 ['day_number' => 1, 'is_rest' => false, 'muscles' => ['Espalda', 'Bíceps'], 'items' => [['exercise_id' => $this->rowExercise, 'sets' => 3, 'reps' => 8, 'rest_seconds' => 60]]],
                 ['day_number' => 2, 'is_rest' => true, 'muscles' => [], 'items' => []],
@@ -61,6 +62,33 @@ class WeeklyRoutinesTest extends TestCase
     public function test_authenticated_users_can_reload_the_routines_page(): void
     {
         $this->actingAs($this->owner)->get('/rutinas')->assertOk()->assertSee('Mis rutinas');
+    }
+
+    public function test_the_latest_active_routine_is_loaded_when_entering_the_module(): void
+    {
+        $routine = app(SaveRoutine::class)->handle($this->owner, $this->draft());
+
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->assertSet('routineId', $routine->id)
+            ->assertSet('name', $routine->name)
+            ->assertSet('isActive', true);
+    }
+
+    public function test_a_routine_can_be_deactivated_and_is_not_loaded_on_the_next_visit(): void
+    {
+        $routine = app(SaveRoutine::class)->handle($this->owner, $this->draft());
+
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->assertSet('routineId', $routine->id)
+            ->set('isActive', false)
+            ->call('save')
+            ->assertSet('isActive', false);
+
+        $this->assertDatabaseHas('routines', ['id' => $routine->id, 'is_active' => false]);
+
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->assertSet('routineId', null)
+            ->assertSet('mode', 'new');
     }
 
     public function test_a_routine_saves_a_period_numbered_days_muscles_rest_and_exercises(): void

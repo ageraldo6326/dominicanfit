@@ -13,7 +13,7 @@ class Routine extends Model
 
     protected function casts(): array
     {
-        return ['version' => 'integer', 'start_date' => 'date', 'end_date' => 'date'];
+        return ['version' => 'integer', 'start_date' => 'date', 'end_date' => 'date', 'is_active' => 'boolean'];
     }
 
     public function user(): BelongsTo

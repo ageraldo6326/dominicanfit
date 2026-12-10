@@ -38,6 +38,8 @@ class WeeklyRoutines extends Component
 
     public string $endDate = '';
 
+    public bool $isActive = true;
+
     public int $selectedDay = 1;
 
     public array $routineDays = [];
@@ -72,6 +74,15 @@ class WeeklyRoutines extends Component
         $this->endDate = $today->addDays(29)->toDateString();
         $this->filters['difficulty'] = 'beginner';
         $this->initializeRoutineDays();
+
+        $latestActiveRoutine = $this->mine()
+            ->where('is_active', true)
+            ->latest('created_at')
+            ->first();
+
+        if ($latestActiveRoutine) {
+            $this->loadRoutine($latestActiveRoutine);
+        }
     }
 
     private function mine()
@@ -115,6 +126,7 @@ class WeeklyRoutines extends Component
         $this->name = $routine->name;
         $this->startDate = $routine->start_date?->toDateString() ?? CarbonImmutable::now()->toDateString();
         $this->endDate = $routine->end_date?->toDateString() ?? CarbonImmutable::parse($this->startDate)->addDays(max(0, $routine->days->count() - 1))->toDateString();
+        $this->isActive = $routine->is_active;
         $this->selectedDay = 1;
         $this->initializeRoutineDays($routine->days->map(fn ($day): array => [
             'day_number' => $day->day_number,
@@ -145,6 +157,7 @@ class WeeklyRoutines extends Component
         $this->showNameModal = false;
         $this->startDate = $today->toDateString();
         $this->endDate = $today->addDays(29)->toDateString();
+        $this->isActive = true;
         $this->selectedDay = 1;
         $this->initializeRoutineDays();
         $this->dirty = true;
@@ -262,6 +275,7 @@ class WeeklyRoutines extends Component
             'name' => $this->name,
             'startDate' => $this->startDate,
             'endDate' => $this->endDate,
+            'isActive' => $this->isActive,
             'days' => $this->routineDays,
         ]);
         $this->loadRoutine($routine);
@@ -441,7 +455,7 @@ class WeeklyRoutines extends Component
             'selectedBodyPart' => $selectedBodyPart,
             'selected' => $selected,
             'muscleGuides' => $labels['muscle_guides'] ?? [],
-            'saved' => $this->mine()->with('days')->orderBy('name')->get(['id', 'name', 'start_date', 'end_date', 'version']),
+            'saved' => $this->mine()->with('days')->orderByDesc('created_at')->get(['id', 'name', 'start_date', 'end_date', 'version', 'is_active']),
             'viewingRoutine' => $viewingRoutine,
             'results' => ! ($this->routineDays[$this->selectedDay - 1]['is_rest'] ?? false) ? $query->paginate(8) : null,
         ]);
