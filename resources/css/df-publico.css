@@ -59,6 +59,17 @@
 .dfp-week i svg{width:12px;height:12px;stroke-width:3}
 .dfp h2{font-size:clamp(32px,3vw,44px);font-weight:800;letter-spacing:-.053em;line-height:1.2}
 .dfp-steps{padding:68px 0 86px;text-align:center}
+.dfp-pillars{padding:78px 0 82px;background:#fff}
+.dfp-pillars-intro{max-width:680px;text-align:center;margin-inline:auto}
+.dfp-pillars-intro h2{margin:18px 0 14px}
+.dfp-pillars-intro p{color:var(--muted);font-size:17px;line-height:1.7}
+.dfp-pillar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px}
+.dfp-pillar{padding:28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#fff,#faf9ff);box-shadow:0 5px 20px #302d7f06}
+.dfp-pillar:nth-child(2){background:linear-gradient(145deg,#fff,#f4fffd)}
+.dfp-pillar:nth-child(3){background:linear-gradient(145deg,#fff,#f8f5ff)}
+.dfp-pillar-number{color:var(--purple);font-size:13px;font-weight:800;letter-spacing:.08em}
+.dfp-pillar h3{font-size:23px;letter-spacing:-.7px;font-weight:800;margin:18px 0 8px}
+.dfp-pillar p{color:var(--muted);line-height:1.7}
 .dfp-steps ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:40px 0 0;list-style:none;padding:0}
 .dfp-steps li{padding:31px 28px 34px;text-align:left;border:1px solid var(--line);border-radius:22px;box-shadow:0 5px 20px #302d7f06}
 .dfp-icon{width:51px;height:51px;display:grid;place-items:center;background:var(--violet);color:var(--purple);border-radius:15px}
@@ -153,6 +164,7 @@
  .dfp-buttons{justify-content:center;margin:24px 0 0;gap:10px}.dfp-buttons .dfp-btn{min-height:49px;padding:0 19px;font-size:15px}
  .dfp-art{width:100%;aspect-ratio:1.11;margin:17px auto 0;max-width:455px}.dfp-hero .dfp-him{width:60%;left:4%;top:5%}.dfp-hero .dfp-her{width:57%;right:3%;top:13%}
  .dfp-stat{transform:scale(.67);bottom:7%;left:0}.dfp-streak{transform:scale(.625);bottom:18%;right:0}.dfp-orbit{top:61%;width:100%;left:0}
+ .dfp-pillars{padding:50px 0 54px}.dfp-pillars-intro p{font-size:16px}.dfp-pillar-grid{grid-template-columns:1fr;margin-top:26px;gap:14px}.dfp-pillar{padding:24px}.dfp-pillar h3{font-size:20px;margin:14px 0 6px}
  .dfp-steps{padding:46px 0 54px}.dfp-steps ol{grid-template-columns:1fr;margin-top:26px}.dfp-steps h3{font-size:20px;margin:14px 0 6px}.dfp-steps p{font-size:16px}.dfp-steps li{padding:24px}
  .dfp-faq{padding:50px 0}.dfp-faq .dfp-wrap{grid-template-columns:1fr;gap:18px}.dfp-faq h2{max-width:none;text-align:center}.dfp-faq-list summary,.dfp-faq-list button{font-size:16px}.dfp-footer{padding:24px 0}
  .dfp-panel{display:none}.dfp-login{display:block;padding:0;background:linear-gradient(160deg,#f4f0ff,white 45%)}

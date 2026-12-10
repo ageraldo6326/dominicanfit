@@ -1,5 +1,38 @@
 @extends('dominicanfit.publico.base')
-@section('title', 'Seguimiento de grasa corporal')
+@section('title', 'Control de acondicionamiento físico')
+@section('head')
+    <meta name="description" content="Lleva el control de tu acondicionamiento físico con DominicanFit: registra tus ejercicios, alimentación, sueño y composición corporal para entender tu progreso.">
+    <meta name="keywords" content="acondicionamiento físico, seguimiento de composición corporal, ejercicios, alimentación saludable, sueño, hábitos saludables, progreso fitness">
+    <link rel="canonical" href="{{ route('home') }}">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#6941e7">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_DO">
+    <meta property="og:site_name" content="DominicanFit">
+    <meta property="og:title" content="Controla tu acondicionamiento físico | DominicanFit">
+    <meta property="og:description" content="Una forma clara de seguir tu progreso a través de ejercicios, alimentación, sueño y composición corporal.">
+    <meta property="og:url" content="{{ route('home') }}">
+    <meta property="og:image" content="{{ asset('images/og/dominicanfit-og.png') }}">
+    <meta property="og:image:width" content="1732">
+    <meta property="og:image:height" content="908">
+    <meta property="og:image:alt" content="DominicanFit: seguimiento de ejercicios, alimentación, sueño y composición corporal">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Controla tu acondicionamiento físico | DominicanFit">
+    <meta name="twitter:description" content="Sigue tus ejercicios, alimentación, sueño y composición corporal desde un solo lugar.">
+    <meta name="twitter:image" content="{{ asset('images/og/dominicanfit-og.png') }}">
+    <script type="application/ld+json">
+        @json([
+            '@context' => 'https://schema.org',
+            '@type' => 'WebApplication',
+            'name' => 'DominicanFit',
+            'url' => route('home'),
+            'description' => 'Aplicación para llevar el control del acondicionamiento físico a través de ejercicios, alimentación, sueño y composición corporal.',
+            'applicationCategory' => 'HealthApplication',
+            'operatingSystem' => 'Web',
+            'inLanguage' => 'es-DO',
+        ])
+    </script>
+@endsection
 @section('content')
 <div id="inicio">
 <header class="dfp-header">
@@ -28,7 +61,7 @@
             <div class="dfp-copy">
                 <div class="dfp-label inline-flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-activity" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"></path></svg> Composición corporal</div>
                 <h1 id="dfp-head">Tu cuerpo,<br><em>tu progreso.</em></h1>
-                <p>Registra tu porcentaje de grasa corporal y sigue tu evolución, desde casa o en el gimnasio.</p>
+                <p>Lleva el control de tu acondicionamiento físico desde un solo lugar: registra tus ejercicios, alimentación, sueño y composición corporal para entender tu evolución.</p>
                 <div class="dfp-buttons flex items-center">
                     @auth
                 <a class="dfp-btn dfp-primary" href="{{ Route::has('dashboard') ? route('dashboard') : url('/dashboard') }}">Ir a mi panel</a>
@@ -50,6 +83,32 @@
     <div class="dfp-week flex justify-between"><span>L<i><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></i></span><span>M<i></i></span><span>X<i><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></i></span><span>J<i></i></span><span>V<i><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></i></span><span>S<i></i></span><span>D<i></i></span></div>
 </div>
             </figure>
+        </div>
+    </section>
+    <section class="dfp-pillars" aria-labelledby="pilares-title">
+        <div class="dfp-wrap">
+            <div class="dfp-pillars-intro">
+                <div class="dfp-label inline-flex items-center gap-2">Tu bienestar, en contexto</div>
+                <h2 id="pilares-title">Tres pilares para construir un progreso sostenible</h2>
+                <p>El acondicionamiento físico no depende de una sola cifra. DominicanFit te ayuda a observar los hábitos que influyen en cómo te sientes y en cómo avanzas.</p>
+            </div>
+            <div class="dfp-pillar-grid">
+                <article class="dfp-pillar">
+                    <div class="dfp-pillar-number">01</div>
+                    <h3>Ejercicios</h3>
+                    <p>Organiza tus rutinas, registra tu actividad y crea constancia para mejorar tu fuerza, movilidad y condición física.</p>
+                </article>
+                <article class="dfp-pillar">
+                    <div class="dfp-pillar-number">02</div>
+                    <h3>Alimentación</h3>
+                    <p>Observa tu alimentación como parte del proceso y toma decisiones más conscientes para acompañar tus objetivos.</p>
+                </article>
+                <article class="dfp-pillar">
+                    <div class="dfp-pillar-number">03</div>
+                    <h3>Sueño</h3>
+                    <p>Presta atención a tu descanso: dormir mejor también forma parte de recuperarte y sostener tus hábitos saludables.</p>
+                </article>
+            </div>
         </div>
     </section>
     <section class="dfp-wrap dfp-steps" id="como-funciona">
