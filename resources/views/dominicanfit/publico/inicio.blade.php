@@ -20,8 +20,8 @@
     <meta name="twitter:title" content="Controla tu acondicionamiento físico | DominicanFit">
     <meta name="twitter:description" content="Sigue tus ejercicios, alimentación, sueño y composición corporal desde un solo lugar.">
     <meta name="twitter:image" content="{{ asset('images/og/dominicanfit-og.png') }}">
-    <script type="application/ld+json">
-        @json([
+    @php
+        $structuredData = [
             '@context' => 'https://schema.org',
             '@type' => 'WebApplication',
             'name' => 'DominicanFit',
@@ -30,7 +30,10 @@
             'applicationCategory' => 'HealthApplication',
             'operatingSystem' => 'Web',
             'inLanguage' => 'es-DO',
-        ])
+        ];
+    @endphp
+    <script type="application/ld+json">
+        @json($structuredData)
     </script>
 @endsection
 @section('content')
