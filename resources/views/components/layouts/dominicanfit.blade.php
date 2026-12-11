@@ -18,7 +18,6 @@
             <nav class="hidden items-center gap-7 text-sm font-bold text-df-muted md:flex" aria-label="Navegación principal">
                 <a href="{{ route('resumen') }}" class="{{ request()->routeIs('resumen') ? 'text-df-action' : '' }}" wire:navigate>Resumen</a>
                 <a href="{{ route('routines.index') }}" class="{{ request()->routeIs('routines.index') ? 'text-df-action' : '' }}" wire:navigate>Mis rutinas</a>
-                <a href="{{ route('calendario') }}" class="{{ request()->routeIs('calendario') ? 'text-df-action' : '' }}" wire:navigate>Calendario</a>
                 <a href="{{ route('historial') }}" class="{{ request()->routeIs('historial') ? 'text-df-action' : '' }}" wire:navigate>Historial</a>
                 <a href="{{ route('settings.profile') }}" class="{{ request()->routeIs('settings.profile') ? 'text-df-action' : '' }}" wire:navigate>Perfil</a>
             </nav>
@@ -45,7 +44,6 @@
     <nav class="fixed inset-x-0 bottom-0 z-20 flex h-16 items-center justify-around border-t border-df-border bg-white md:hidden" aria-label="Navegación móvil">
         <a href="{{ route('resumen') }}" wire:navigate class="text-xs font-bold {{ request()->routeIs('resumen') ? 'text-df-action' : 'text-df-muted' }}">Resumen</a>
         <a href="{{ route('routines.index') }}" wire:navigate class="text-xs font-bold {{ request()->routeIs('routines.index') ? 'text-df-action' : 'text-df-muted' }}">Rutinas</a>
-        <a href="{{ route('calendario') }}" wire:navigate class="text-xs font-bold {{ request()->routeIs('calendario') ? 'text-df-action' : 'text-df-muted' }}">Calendario</a>
         <a href="{{ route('historial') }}" wire:navigate class="text-xs font-bold {{ request()->routeIs('historial') ? 'text-df-action' : 'text-df-muted' }}">Historial</a>
         <a href="{{ route('settings.profile') }}" wire:navigate class="text-xs font-bold {{ request()->routeIs('settings.profile') ? 'text-df-action' : 'text-df-muted' }}">Perfil</a>
     </nav>
