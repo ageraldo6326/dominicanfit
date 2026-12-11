@@ -18,7 +18,6 @@
             <nav class="hidden items-center gap-7 text-sm font-bold text-df-muted md:flex" aria-label="Navegación principal">
                 <a href="{{ route('resumen') }}" class="{{ request()->routeIs('resumen', 'dashboard') ? 'text-df-action' : '' }}" wire:navigate>Resumen</a>
                 <a href="{{ route('routines.index') }}" class="{{ request()->routeIs('routines.index') ? 'text-df-action' : '' }}" wire:navigate>Mis rutinas</a>
-                <a href="{{ route('historial') }}" class="{{ request()->routeIs('historial') ? 'text-df-action' : '' }}" wire:navigate>Historial</a>
                 <a href="{{ route('settings.profile') }}" class="{{ request()->routeIs('settings.profile') ? 'text-df-action' : '' }}" wire:navigate>Perfil</a>
             </nav>
             <div class="flex items-center gap-3">
