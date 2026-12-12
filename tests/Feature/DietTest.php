@@ -135,6 +135,8 @@ it('estimates a daily calorie range from the latest reported weight and goal', f
 
     expect($estimate['available'])->toBeTrue()
         ->and($estimate['weight_kg'])->toBe(80.0)
+        ->and($estimate['weight_display'])->toBe(176.4)
+        ->and($estimate['weight_unit'])->toBe('lb')
         ->and($estimate['minimum'])->toBe(2200)
         ->and($estimate['maximum'])->toBe(2400);
 });
@@ -144,4 +146,28 @@ it('provides an approximate calorie range for each meal portion', function () {
 
     expect($estimate['minimum'])->toBeLessThan($estimate['maximum'])
         ->and($estimate['label'])->toContain('kcal');
+});
+
+it('displays the latest weight in the profile preferred unit', function () {
+    $user = User::factory()->create();
+    $user->profile()->create([
+        'display_name' => $user->name,
+        'birth_date' => '1991-01-01',
+        'sex' => 'M',
+        'height_cm' => 180,
+        'weight_unit' => 'kg',
+        'goal_code' => 'maintenance',
+    ]);
+    $user->bodyFatMeasurements()->create([
+        'measured_on' => '2026-12-10',
+        'method' => 'gym',
+        'fat_percent' => 20,
+        'weight_value' => 80,
+        'weight_unit' => 'kg',
+    ]);
+
+    $estimate = app(CalorieEstimator::class)->daily($user, 'maintenance', CarbonImmutable::parse('2026-12-11', 'America/Santo_Domingo'));
+
+    expect($estimate['weight_display'])->toBe(80.0)
+        ->and($estimate['weight_unit'])->toBe('kg');
 });

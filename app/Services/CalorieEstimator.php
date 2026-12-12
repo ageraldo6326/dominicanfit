@@ -10,7 +10,7 @@ class CalorieEstimator
     public function __construct(private readonly BodyFatCalculator $bodyFatCalculator) {}
 
     /**
-     * @return array{available: bool, minimum: int|null, maximum: int|null, target: int|null, resting: int|null, weight_kg: float|null, measured_on: string|null, basis: string}
+     * @return array{available: bool, minimum: int|null, maximum: int|null, target: int|null, resting: int|null, weight_kg: float|null, weight_display: float|null, weight_unit: string|null, measured_on: string|null, basis: string}
      */
     public function daily(User $user, string $goalCode, ?CarbonImmutable $date = null): array
     {
@@ -31,6 +31,8 @@ class CalorieEstimator
                 'target' => null,
                 'resting' => null,
                 'weight_kg' => null,
+                'weight_display' => null,
+                'weight_unit' => $this->displayWeightUnit($profile?->weight_unit),
                 'measured_on' => $measurement?->measured_on?->toDateString(),
                 'basis' => 'Faltan peso, sexo, fecha de nacimiento o estatura para estimar.',
             ];
@@ -45,6 +47,8 @@ class CalorieEstimator
                 'target' => null,
                 'resting' => null,
                 'weight_kg' => null,
+                'weight_display' => null,
+                'weight_unit' => $this->displayWeightUnit($profile->weight_unit),
                 'measured_on' => $measurement->measured_on->toDateString(),
                 'basis' => 'La estimación está disponible para adultos de 18 a 100 años.',
             ];
@@ -67,6 +71,8 @@ class CalorieEstimator
             'performance' => 150,
         ][$goalCode];
         $target = $this->roundTo($resting * $activityFactor + $goalAdjustment, 100);
+        $weightUnit = $this->displayWeightUnit($profile->weight_unit);
+        $weightDisplay = $weightUnit === 'kg' ? $weightKg : $weightKg * 2.20462262;
 
         return [
             'available' => true,
@@ -75,6 +81,8 @@ class CalorieEstimator
             'target' => $target,
             'resting' => $this->roundTo($resting, 50),
             'weight_kg' => round($weightKg, 1),
+            'weight_display' => round($weightDisplay, 1),
+            'weight_unit' => $weightUnit,
             'measured_on' => $measurement->measured_on->toDateString(),
             'basis' => 'Estimación orientativa con tu último peso reportado, perfil y objetivo; no es una prescripción clínica.',
         ];
@@ -124,5 +132,10 @@ class CalorieEstimator
     private function roundTo(float $value, int $increment): int
     {
         return (int) (round($value / $increment) * $increment);
+    }
+
+    private function displayWeightUnit(?string $profileUnit): string
+    {
+        return $profileUnit === 'kg' ? 'kg' : 'lb';
     }
 }
