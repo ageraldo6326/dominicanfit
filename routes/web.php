@@ -16,6 +16,7 @@ Volt::route('dashboard', 'bodycomposition')
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
+    Volt::route('progreso', 'bodycomposition')->name('progreso');
     Volt::route('resumen', 'bodycomposition')->name('resumen');
     Volt::route('calendario', 'measurementcalendar')->name('calendario');
     Volt::route('historial', 'measurementhistory')->name('historial');

@@ -99,7 +99,7 @@ new #[Layout('layouts.dominicanfit')] class extends Component
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="text-sm font-bold text-df-action">Mi progreso</p>
-                <h1 class="mt-1 text-3xl font-extrabold tracking-tight md:text-4xl">Resumen</h1>
+                <h1 class="mt-1 text-3xl font-extrabold tracking-tight md:text-4xl">Progreso</h1>
                 <p class="mt-2 text-df-muted">{{ auth()->user()->profile?->display_name ? 'Hola, '.auth()->user()->profile->display_name : 'Datos de ejemplo' }}</p>
             </div>
         </div>
@@ -107,9 +107,9 @@ new #[Layout('layouts.dominicanfit')] class extends Component
         @if (! $this->latestMeasurement)
             <div class="rounded-[22px] border border-df-border bg-white p-8 text-center shadow-df-panel">
                 <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-df-lavender text-3xl text-df-action">＋</div>
-                <h2 class="mt-4 text-xl font-extrabold">Aún no tienes mediciones</h2>
-                <p class="mx-auto mt-2 max-w-md text-df-muted">Registra tu primera medición para comenzar a ver tu evolución. Tus datos solo pertenecen a tu cuenta.</p>
-                <button type="button" wire:click="openMeasurement" class="mt-5 rounded-xl bg-df-action px-5 py-3 font-extrabold text-white">Registrar primera medición</button>
+                <h2 class="mt-4 text-xl font-extrabold">Aún no tienes evaluaciones</h2>
+                <p class="mx-auto mt-2 max-w-md text-df-muted">Registra tu primera evaluación para comenzar a ver tu evolución. Tus datos solo pertenecen a tu cuenta.</p>
+                <button type="button" wire:click="openMeasurement" class="mt-5 rounded-xl bg-df-action px-5 py-3 font-extrabold text-white">Registrar primera evaluación</button>
             </div>
         @endif
 
@@ -132,7 +132,7 @@ new #[Layout('layouts.dominicanfit')] class extends Component
             $barWidth = min(58, max(16, 480 / max(count($chartMeasurements), 1) - 8));
         @endphp
 
-        <div class="df-resumen">
+        <div class="df-progreso">
             <div class="grid gap-5">
                 <section class="df-indicador relative isolate overflow-hidden rounded-[22px] p-7 shadow-df-panel">
                     <img src="{{ asset('dominicanfit/'.(auth()->user()->profile?->sex === 'F' ? 'perfil-mujer.webp' : 'perfil-hombre.webp')) }}" alt="" class="pointer-events-none absolute -right-[18%] -top-[5%] -z-10 h-[115%] w-auto max-w-none">
@@ -147,7 +147,7 @@ new #[Layout('layouts.dominicanfit')] class extends Component
                 </section>
                 <section class="rounded-[22px] border border-df-border bg-white p-6 shadow-df-panel">
                     <div class="flex items-center justify-between"><h2 class="text-lg font-extrabold">Calendario</h2><a href="{{ route('calendario') }}" wire:navigate class="text-sm font-bold text-df-action">Ver calendario</a></div>
-                    <p class="mt-4 text-sm text-df-muted">Consulta tus mediciones por fecha y método.</p>
+                    <p class="mt-4 text-sm text-df-muted">Consulta tus evaluaciones por fecha y método.</p>
                 </section>
             </div>
 
@@ -155,7 +155,7 @@ new #[Layout('layouts.dominicanfit')] class extends Component
                 <section class="rounded-[22px] border border-df-border bg-white p-6 shadow-df-panel">
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div><h2 class="text-lg font-extrabold">Evolución</h2><p class="mt-1 text-sm text-df-muted">Compara tus registros con claridad.</p></div>
-                        <button type="button" wire:click="openMeasurement" class="rounded-xl bg-df-action px-4 py-2 text-sm font-extrabold text-white shadow-sm hover:bg-df-action-hover">+ Nueva medición</button>
+                        <button type="button" wire:click="openMeasurement" class="rounded-xl bg-df-action px-4 py-2 text-sm font-extrabold text-white shadow-sm hover:bg-df-action-hover">+ Nueva evaluación</button>
                         <div class="flex gap-1 rounded-xl bg-df-background p-1" aria-label="Período del gráfico">
                             @foreach ([30 => '1M', 90 => '3M', 180 => '6M', 365 => '1A'] as $days => $label)
                                 <button type="button" wire:click="$set('period', {{ $days }})" class="rounded-lg px-3 py-2 text-xs font-extrabold {{ $period === $days ? 'bg-white text-df-action shadow-sm' : 'text-df-muted' }}" aria-pressed="{{ $period === $days ? 'true' : 'false' }}">{{ $label }}</button>
@@ -217,7 +217,7 @@ new #[Layout('layouts.dominicanfit')] class extends Component
                 </section>
 
                 <section class="rounded-[22px] border border-df-border bg-white p-6 shadow-df-panel">
-                    <div class="flex items-center justify-between"><h2 class="text-lg font-extrabold">Últimas mediciones</h2><a href="{{ route('historial') }}" wire:navigate class="text-sm font-bold text-df-action">Ver historial</a></div>
+                    <div class="flex items-center justify-between"><h2 class="text-lg font-extrabold">Últimas evaluaciones</h2><a href="{{ route('historial') }}" wire:navigate class="text-sm font-bold text-df-action">Ver historial</a></div>
                     @if ($this->recentMeasurements)
                         <div class="mt-4 grid divide-y divide-df-border">
                             @foreach ($this->recentMeasurements as $measurement)
@@ -225,7 +225,7 @@ new #[Layout('layouts.dominicanfit')] class extends Component
                             @endforeach
                         </div>
                     @else
-                        <p class="mt-4 text-sm text-df-muted">Tus mediciones aparecerán aquí.</p>
+                        <p class="mt-4 text-sm text-df-muted">Tus evaluaciones aparecerán aquí.</p>
                     @endif
                 </section>
             </div>
