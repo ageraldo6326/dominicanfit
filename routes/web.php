@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Diets;
 use App\Livewire\WeeklyRoutines;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
@@ -19,6 +20,7 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('calendario', 'measurementcalendar')->name('calendario');
     Volt::route('historial', 'measurementhistory')->name('historial');
     Route::get('rutinas', WeeklyRoutines::class)->name('routines.index');
+    Route::get('mi-dieta', Diets::class)->name('diets.index');
 
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');

@@ -2,6 +2,30 @@
 @import '../../vendor/livewire/flux/dist/flux.css';
 @import './df-publico.css';
 
+html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+}
+
+input,
+textarea,
+select {
+    font-size: 16px;
+}
+
+button,
+a,
+[role='button'] {
+    touch-action: manipulation;
+}
+
+button,
+[role='button'] {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
 @font-face {
     font-family: 'Manrope';
     src: url('/dominicanfit/manrope.woff2') format('woff2');

@@ -21,6 +21,7 @@ class Profile extends Model
         'sex',
         'height_cm',
         'weight_unit',
+        'goal_code',
     ];
 
     protected function casts(): array

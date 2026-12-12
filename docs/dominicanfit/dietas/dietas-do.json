@@ -1,0 +1,332 @@
+{
+  "version": "1.0.0",
+  "locale": "es-DO",
+  "notice": "Guía general para adultos. Las cantidades dependen de tus necesidades y actividad. Revisa los ingredientes y evita tus alérgenos. Si necesitas una dieta médica, estás en embarazo o lactancia o eres menor de edad, consulta a un profesional de nutrición antes de seguir este menú.",
+  "guide": [
+    "Usa como referencia visual medio plato de vegetales y frutas, un cuarto de alimentos con proteína y un cuarto de cereales integrales. En comidas criollas puedes alternar el cereal con víveres. Ajusta las cantidades a tus necesidades.",
+    "En la bandera, sirve el arroz junto a las habichuelas, añade pollo y completa con ensalada. Si preparas moro o locrio, acompáñalo con vegetales. Para el mangú, maja el plátano hervido con un poco de agua de cocción y añade cebolla salteada.",
+    "Sazona con ajo, orégano, cebolla, cilantro, ají cubanela y limón. Modera la sal, los cubitos y el aceite. Prefiere agua, yogur natural sin azúcar añadida y frutas enteras. La merienda es opcional.",
+    "Para ahorrar, cocina una base de habichuelas y úsala en un moro o como acompañamiento. Las sustituciones son opciones de cocina, sin equivalencia exacta de calorías o nutrientes."
+  ],
+  "swaps": [
+    {
+      "group": "Víveres",
+      "text": "Si sube la yautía, usa yuca, batata, plátano verde o guineítos verdes hervidos. Escoge uno para acompañar la comida."
+    },
+    {
+      "group": "Cereales",
+      "text": "Si no tienes arroz integral, usa el arroz que tengas en casa con habichuelas y ensalada. El casabe puede acompañar una sopa en lugar del pan."
+    },
+    {
+      "group": "Legumbres",
+      "text": "En el moro o como acompañamiento, alterna habichuelas rojas, negras, guandules y lentejas según el precio."
+    },
+    {
+      "group": "Pescado",
+      "text": "Si el dorado está caro, elige tilapia o sardinas. Para las enlatadas, busca opciones con menos sal y escúrrelas."
+    },
+    {
+      "group": "Carnes y huevos",
+      "text": "Para un guiso económico, cambia la pechuga por muslo de pollo sin piel. Otra opción para acompañar los víveres es huevo con habichuelas."
+    },
+    {
+      "group": "Vegetales",
+      "text": "Si falta lechuga, prepara repollo con zanahoria y limón. Si no hay tayota, usa berenjena o auyama guisada."
+    },
+    {
+      "group": "Frutas",
+      "text": "Compra la fruta de temporada que te resulte más económica entre lechosa, piña, naranja, mango, guayaba, melón o guineo maduro. Prefiere la fruta entera."
+    },
+    {
+      "group": "Grasas",
+      "text": "Si el aguacate está caro, puedes incluir maní tostado sin sal o semillas de auyama en otra comida, siempre que los toleres."
+    }
+  ],
+  "plans": [
+    {
+      "code": "fat_loss",
+      "label": "Bajar grasa corporal",
+      "description": "Quiero reducir grasa y conservar músculo.",
+      "tip": "Dale espacio a la ensalada o a los vegetales guisados. Conserva la proteína y sirve los víveres hervidos o al horno. Elige agua en lugar de refresco.",
+      "days": [
+        {
+          "day": 1,
+          "breakfast": "Mangú con huevo hervido y cebolla salteada, con tomate",
+          "lunch": "La bandera con pollo guisado sin piel, arroz, habichuelas rojas y abundante repollo con pepino",
+          "snack": "Lechosa con yogur natural",
+          "dinner": "Ensalada de tayota, zanahoria y pollo desmenuzado con batata asada"
+        },
+        {
+          "day": 2,
+          "breakfast": "Avena cocida en leche con canela y guineo maduro",
+          "lunch": "Dorado a la plancha con yuca hervida y ensalada de tomate, aguacate y pepino",
+          "snack": "Una naranja entera",
+          "dinner": "Tortilla de huevo con ají cubanela y cebolla, auyama asada y casabe"
+        },
+        {
+          "day": 3,
+          "breakfast": "Yautía hervida con huevo revuelto, cebollín y tomate",
+          "lunch": "Moro de guandules con pechuga a la plancha y ensalada de repollo y zanahoria",
+          "snack": "Piña con maní tostado sin sal",
+          "dinner": "Caldo de pollo con auyama, yuca, tayota y cilantro"
+        },
+        {
+          "day": 4,
+          "breakfast": "Pan integral con aguacate y huevo, acompañado de lechosa",
+          "lunch": "Berenjena guisada con res magra molida, arroz y ensalada verde",
+          "snack": "Yogur natural con chinola sin azúcar añadida",
+          "dinner": "Sardinas con cebolla y limón, guineítos verdes hervidos y pepino"
+        },
+        {
+          "day": 5,
+          "breakfast": "Arepitas de yuca al horno con huevo y tomate",
+          "lunch": "Locrio de pollo sin piel con ensalada grande de repollo, remolacha y pepino",
+          "snack": "Guayaba y semillas de auyama tostadas",
+          "dinner": "Habichuelas blancas guisadas con auyama, espinaca y casabe"
+        },
+        {
+          "day": 6,
+          "breakfast": "Revoltillo de huevo con espinaca, batata hervida y melón",
+          "lunch": "Filete de tilapia al horno con moro de habichuelas negras y vegetales al vapor",
+          "snack": "Una mandarina con maní sin sal",
+          "dinner": "Ensalada de pollo con aguacate, lechuga, tomate y maíz hervido"
+        },
+        {
+          "day": 7,
+          "breakfast": "Yogur natural con avena, lechosa y canela",
+          "lunch": "Sancocho de pollo sin piel con yautía, yuca, auyama y maíz, acompañado de ensalada verde",
+          "snack": "Mango en trozos",
+          "dinner": "Berenjena asada rellena de lentejas con queso blanco bajo en sal y tomate"
+        }
+      ]
+    },
+    {
+      "code": "muscle_gain",
+      "label": "Aumentar masa muscular",
+      "description": "Quiero ganar músculo con mi entrenamiento de fuerza.",
+      "tip": "Combina proteína y una fuente de energía en las comidas principales. Si necesitas más energía, puedes ampliar la porción de arroz o víveres o integrar la merienda.",
+      "days": [
+        {
+          "day": 1,
+          "breakfast": "Mangú con huevos revueltos, queso blanco bajo en sal y aguacate",
+          "lunch": "La bandera con arroz, habichuelas rojas, pollo guisado y ensalada de repollo",
+          "snack": "Batida de leche, guineo maduro, avena y maní sin azúcar añadida",
+          "dinner": "Yuca con pollo desmenuzado, cebolla, tomate y aguacate"
+        },
+        {
+          "day": 2,
+          "breakfast": "Avena en leche con lechosa y maní, acompañada de huevo hervido",
+          "lunch": "Moro de guandules con lomo de cerdo al horno, ensalada verde y aguacate",
+          "snack": "Pan integral con mantequilla de maní y guineo maduro",
+          "dinner": "Dorado guisado con batata al horno y tayota salteada"
+        },
+        {
+          "day": 3,
+          "breakfast": "Guineítos verdes con huevos, cebolla y aguacate",
+          "lunch": "Locrio de pollo con guandules guisados y ensalada de tomate y pepino",
+          "snack": "Yogur natural con mango y avena",
+          "dinner": "Pastelón de plátano maduro al horno con res magra molida, queso y ensalada verde"
+        },
+        {
+          "day": 4,
+          "breakfast": "Sándwich integral de pollo, aguacate y tomate con una naranja",
+          "lunch": "Arroz con habichuelas negras, res magra guisada, auyama y repollo",
+          "snack": "Batida de leche con lechosa y avena sin azúcar añadida",
+          "dinner": "Espaguetis con sardinas en salsa de tomate natural, ají cubanela y ensalada"
+        },
+        {
+          "day": 5,
+          "breakfast": "Yuca hervida con huevos, queso blanco y cebolla salteada",
+          "lunch": "Pescado al horno con arroz con maíz, habichuelas y ensalada de pepino",
+          "snack": "Yogur natural con piña y maní",
+          "dinner": "Puré de yautía con pechuga guisada, zanahoria y aguacate"
+        },
+        {
+          "day": 6,
+          "breakfast": "Mangú de plátano verde con huevo, aguacate y melón",
+          "lunch": "Asopao de pollo con arroz, auyama y verduras, con aguacate",
+          "snack": "Casabe con crema de maní y un vaso de leche",
+          "dinner": "Moro de habichuelas rojas con tortilla de huevo, espinaca y tomate"
+        },
+        {
+          "day": 7,
+          "breakfast": "Arepa dominicana de maíz al horno con poca azúcar, huevos y leche",
+          "lunch": "Sancocho de res magra y pollo con víveres, arroz y ensalada de repollo",
+          "snack": "Yogur natural con guineo maduro y avena",
+          "dinner": "Batata asada rellena de pollo, habichuelas negras y aguacate con ensalada verde"
+        }
+      ]
+    },
+    {
+      "code": "recomposition",
+      "label": "Recomposición corporal",
+      "description": "Quiero reducir grasa y desarrollar o conservar músculo a la vez.",
+      "tip": "Incluye proteína en cada comida principal. Combínala con vegetales y una porción de arroz, víveres o avena según tu actividad. Mantén la regularidad también cuando descanses.",
+      "days": [
+        {
+          "day": 1,
+          "breakfast": "Huevos con tomate y ají cubanela, mangú y una naranja",
+          "lunch": "Pechuga guisada con moro de habichuelas negras y ensalada de repollo y aguacate",
+          "snack": "Yogur natural con lechosa",
+          "dinner": "Filete de pescado con yautía y tayota al ajillo"
+        },
+        {
+          "day": 2,
+          "breakfast": "Avena en leche con guineo maduro y huevo hervido aparte",
+          "lunch": "Arroz con guandules guisados, res magra encebollada y ensalada verde",
+          "snack": "Guayaba con queso blanco bajo en sal",
+          "dinner": "Ensalada de pollo con batata, pepino, tomate y aguacate"
+        },
+        {
+          "day": 3,
+          "breakfast": "Yuca con revoltillo de huevo, cebolla y espinaca",
+          "lunch": "Tilapia a la plancha con arroz, habichuelas rojas y ensalada de remolacha",
+          "snack": "Yogur natural con mango",
+          "dinner": "Berenjena guisada con pollo desmenuzado, auyama y casabe"
+        },
+        {
+          "day": 4,
+          "breakfast": "Pan integral con pollo desmenuzado, tomate y aguacate",
+          "lunch": "Locrio de cerdo magro con ensalada de repollo, pepino y zanahoria",
+          "snack": "Piña con maní tostado",
+          "dinner": "Tortilla de huevo y vegetales con guineítos verdes y queso blanco bajo en sal"
+        },
+        {
+          "day": 5,
+          "breakfast": "Yogur natural con avena, lechosa y semillas de auyama",
+          "lunch": "Arroz con lentejas guisadas, pollo a la plancha y ensalada de tomate",
+          "snack": "Huevo hervido y una mandarina",
+          "dinner": "Sardinas guisadas con yuca, cebolla y ensalada de pepino"
+        },
+        {
+          "day": 6,
+          "breakfast": "Puré de yautía con huevo y queso blanco bajo en sal, con tomate",
+          "lunch": "Asopao de pollo con auyama, arroz y cilantro, acompañado de aguacate",
+          "snack": "Leche con guineo maduro y canela",
+          "dinner": "Carne molida magra con berenjena, batata asada y ensalada verde"
+        },
+        {
+          "day": 7,
+          "breakfast": "Tostadas integrales con huevos y aguacate, con melón",
+          "lunch": "Moro de guandules con pescado al horno y ensalada de repollo morado",
+          "snack": "Yogur natural con piña",
+          "dinner": "Sopa de pollo con yuca, zanahoria, auyama y tayota"
+        }
+      ]
+    },
+    {
+      "code": "maintenance",
+      "label": "Mantener el peso",
+      "description": "Quiero mantener mi peso y comer variado.",
+      "tip": "Usa tus porciones habituales como punto de partida si tu peso está estable. Alterna habichuelas, guandules y lentejas, y aprovecha las frutas de temporada.",
+      "days": [
+        {
+          "day": 1,
+          "breakfast": "Mangú con huevo, cebolla y aguacate, acompañado de lechosa",
+          "lunch": "La bandera con arroz, habichuelas rojas, pollo guisado y ensalada verde",
+          "snack": "Una naranja con maní tostado",
+          "dinner": "Crema de auyama con pollo desmenuzado y casabe"
+        },
+        {
+          "day": 2,
+          "breakfast": "Avena en leche con canela, guineo maduro y maní",
+          "lunch": "Moro de guandules con pescado guisado y ensalada de repollo",
+          "snack": "Yogur natural con piña",
+          "dinner": "Yuca con huevo revuelto, tomate y aguacate"
+        },
+        {
+          "day": 3,
+          "breakfast": "Pan integral con queso blanco, tomate y huevo, con melón",
+          "lunch": "Res magra guisada con arroz, habichuelas negras y ensalada de tayota",
+          "snack": "Mango picado",
+          "dinner": "Pastelón de berenjena con pollo y plátano maduro al horno"
+        },
+        {
+          "day": 4,
+          "breakfast": "Guineítos verdes con huevo, aguacate y cebolla",
+          "lunch": "Locrio de pollo con ensalada de remolacha, repollo y zanahoria",
+          "snack": "Lechosa con yogur natural",
+          "dinner": "Sopa de lentejas con auyama, yautía y cilantro, acompañada de casabe"
+        },
+        {
+          "day": 5,
+          "breakfast": "Batata asada con queso blanco y huevo hervido, con una mandarina",
+          "lunch": "Arroz con guandules, lomo de cerdo guisado y ensalada de pepino",
+          "snack": "Guayaba y maní sin sal",
+          "dinner": "Espaguetis con pollo, tomate fresco, ají cubanela y ensalada de repollo"
+        },
+        {
+          "day": 6,
+          "breakfast": "Casabe con aguacate, revoltillo de huevo y piña",
+          "lunch": "Dorado al horno con yuca encebollada y ensalada de tomate y lechuga",
+          "snack": "Yogur natural con avena",
+          "dinner": "Moro de habichuelas negras con vegetales salteados y huevo a la plancha"
+        },
+        {
+          "day": 7,
+          "breakfast": "Arepa de maíz al horno con poca azúcar, leche y lechosa",
+          "lunch": "Sancocho de pollo y res con víveres, aguacate y ensalada verde",
+          "snack": "Guineo maduro con maní tostado",
+          "dinner": "Sándwich integral de pollo con tomate, pepino y aguacate"
+        }
+      ]
+    },
+    {
+      "code": "performance",
+      "label": "Mejorar el rendimiento",
+      "description": "Quiero tener energía para entrenar y recuperarme.",
+      "tip": "Organiza la merienda según tu horario y tolerancia. Si entrenas pronto, puedes reservar la fruta para antes y combinar el resto con la comida posterior. Toma agua durante el día.",
+      "days": [
+        {
+          "day": 1,
+          "breakfast": "Avena en leche con guineo maduro, canela y huevo hervido aparte",
+          "lunch": "Arroz con habichuelas rojas, pechuga a la plancha y ensalada de tomate y aguacate",
+          "snack": "Lechosa con yogur natural y avena",
+          "dinner": "Pescado guisado con puré de yautía, zanahoria y tayota"
+        },
+        {
+          "day": 2,
+          "breakfast": "Mangú con huevos y cebolla salteada, con una naranja",
+          "lunch": "Locrio de pollo con maíz, ensalada verde y aguacate",
+          "snack": "Guineo maduro con un vaso de leche",
+          "dinner": "Espaguetis con res magra molida, tomate y vegetales salteados"
+        },
+        {
+          "day": 3,
+          "breakfast": "Pan integral con pollo y aguacate, acompañado de piña",
+          "lunch": "Moro de guandules con tilapia al horno, remolacha y pepino",
+          "snack": "Batida de leche con mango y avena sin azúcar añadida",
+          "dinner": "Yuca hervida con pollo encebollado y ensalada de repollo"
+        },
+        {
+          "day": 4,
+          "breakfast": "Yautía majada con huevo, queso blanco y tomate",
+          "lunch": "Arroz con lentejas, pollo al horno y ensalada de zanahoria y repollo",
+          "snack": "Melón con yogur natural y avena",
+          "dinner": "Asopao de pescado con arroz, auyama, cilantro y aguacate"
+        },
+        {
+          "day": 5,
+          "breakfast": "Avena con leche, lechosa y maní tostado",
+          "lunch": "Pastelón de plátano maduro con pollo desmenuzado, acompañado de ensalada verde",
+          "snack": "Mandarina y pan integral con queso blanco",
+          "dinner": "Moro de habichuelas rojas con huevo y vegetales salteados"
+        },
+        {
+          "day": 6,
+          "breakfast": "Batata hervida con huevos revueltos y una naranja",
+          "lunch": "Pollo guisado con arroz con maíz, guandules y ensalada de pepino",
+          "snack": "Yogur natural con guineo maduro",
+          "dinner": "Sardinas en salsa criolla con guineítos verdes y ensalada de tomate y aguacate"
+        },
+        {
+          "day": 7,
+          "breakfast": "Casabe con huevo y aguacate, acompañado de leche y piña",
+          "lunch": "Sancocho de pollo con yautía, plátano, maíz, arroz y ensalada de repollo",
+          "snack": "Batida de guineo maduro, leche y avena sin azúcar añadida",
+          "dinner": "Pasta con pollo, auyama y ají cubanela, acompañada de ensalada verde"
+        }
+      ]
+    }
+  ]
+}

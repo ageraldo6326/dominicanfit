@@ -43,6 +43,34 @@
 - Build: `npm.cmd run build` completado con Vite 6.1.1 fuera del sandbox; el intento interno falla por `spawn EPERM` al iniciar esbuild.
 - Pendientes: revisión visual con navegador en 390×844, 768×1024 y 1440×1000; validación específica con MySQL.
 
+## Módulo Mi dieta · D1
+
+- [x] Copiar y validar `database/data/dietas-do.json`: 5 objetivos, 35 días y 140 textos de comidas.
+- [x] Añadir objetivo explícito al perfil y persistencia reversible de `user_diets` con snapshot, versión, fechas y archivado.
+- [x] Vincular la dieta a la rutina activa con al menos un día, reutilizando `routines.start_date` y respetando descansos y días sin planificar.
+- [x] Implementar calendario civil `America/Santo_Domingo`, ciclo de siete días, estados programada/vigente/finalizada e idempotencia.
+- [x] Añadir `GET /mi-dieta` (`diets.index`), navegación, selección Livewire, confirmación de reemplazo y consulta de la copia guardada.
+- [x] Añadir cobertura D1 para objetivo, catálogo, Día 3, ciclo, fechas futuras/finalizadas, aislamiento, snapshot e idempotencia.
+- [x] Ejecutar Pint, prueba D1 (7 pruebas, 18 aserciones), rutas y `npm.cmd run build` fuera del sandbox.
+- [ ] Ejecutar migraciones y comprobación de índices/concurrencia sobre una base MySQL/MariaDB exclusiva; la base local no se modificó.
+- [ ] Revisar la pantalla en navegador a 390×844, 768×1024 y 1440×1000; no hay navegador disponible en esta sesión.
+
+### Verificación D1
+
+- `php artisan test --compact tests/Feature/DietTest.php`: 7 pruebas, 18 aserciones, todas pasan.
+- `php artisan test --compact`: observadas 75 pruebas y 248 aserciones pasadas; el proceso agotó 120 s antes de devolver código final.
+- `php artisan route:list --path=mi-dieta --except-vendor`: ruta `GET|HEAD mi-dieta` registrada como `diets.index`.
+- `npm.cmd run build` fuera del sandbox: Vite 6.1.1 compila; permanecen advertencias preexistentes de fuentes Manrope no resueltas en build.
+- La fecha y el objetivo se resuelven de la rutina activa y del perfil/último plan, no de mediciones ni de RepDB. El ciclo usa diferencia de fechas civiles, por lo que descansos y días pendientes cuentan.
+
+## Extensión nutricional · referencias energéticas aproximadas
+
+- [x] Estimar un rango diario orientativo con Mifflin–St Jeor, último peso reportado con unidad, perfil y objetivo.
+- [x] Mostrar rangos aproximados por porción para desayuno, almuerzo, merienda y cena sin falsa precisión.
+- [x] Informar cuando faltan peso, sexo, edad o estatura; no crear calorías ficticias.
+- [x] Añadir pruebas de cálculo diario, conversión lb/kg y rango por comida.
+- [ ] Revisión por profesional de nutrición antes de usar estas referencias como contenido final de producción.
+
 ## Extensión de acceso · UI-08 y UI-09
 
 - [x] UI-08: reemplazar la bienvenida de Laravel por la portada pública de DominicanFit.

@@ -81,4 +81,9 @@ class User extends Authenticatable // implements MustVerifyEmail
     {
         return $this->hasMany(RoutineWeekday::class);
     }
+
+    public function diets(): HasMany
+    {
+        return $this->hasMany(UserDiet::class);
+    }
 }
