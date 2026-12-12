@@ -147,3 +147,28 @@
 - [x] Reemplazar la confirmación nativa de eliminación por un modal Livewire accesible.
 - [x] Registrar en `docs/dominicanfit/AGENTS.md` la prohibición de `prompt`, `alert`, `confirm` y `wire:confirm`.
 - [x] Cubrir el ciclo aceptar/rechazar del modal con prueba Livewire.
+
+## Rediseño Futuristic Fitness · FF-01 Piloto en Progreso
+
+- [x] Confirmar que `/dashboard`, `/progreso` y `/resumen` comparten `bodycomposition.blade.php`; el piloto se limita a la ruta inicial `/progreso`.
+- [x] Inspeccionar `hoy-referencia.png` y aplicar únicamente la identidad visual FF al piloto de Progreso, sin crear la pantalla «Hoy» de FF-02.
+- [x] Añadir tema reversible `[data-df-theme="futuristic"]` con fondo azul noche, superficies oscuras, texto claro, lavanda, lima y Manrope reutilizada.
+- [x] Mejorar el contraste del SVG de evolución sin cambiar métricas, escalas, unidades, periodos, métodos ni estados vacíos.
+- [x] Añadir iconos Flux y áreas táctiles mínimas de 48 px a la navegación móvil del piloto, conservando destinos y etiquetas existentes.
+- [x] Mantener el contexto del tema en los dos layouts sin unificarlos ni migrar otras pantallas.
+- [x] Añadir regresión HTTP para comprobar que `/progreso` activa el tema y `/resumen` no lo activa.
+- [x] Ejecutar Pint, pruebas focalizadas y suite completa.
+- [x] Ejecutar `npm.cmd run build` fuera del sandbox; Vite compila con advertencias preexistentes de resolución runtime para fuentes Manrope.
+- [ ] Validar visualmente Progreso y una vista de control a 360×800, 390×844, 768×1024 y 1440×1000; el backend IAB del navegador no estuvo disponible.
+- [ ] Verificar en dispositivo físico el teclado virtual, áreas seguras, focus trap del modal y ausencia de solapamiento con la barra inferior.
+
+### Verificación FF-01
+
+- Tema activo: `data-df-theme="futuristic"` se imprime solo cuando la ruta inicial es `progreso`; se elimina al navegar a `/resumen`.
+- Desactivación del piloto: retirar temporalmente el atributo condicional de `resources/views/layouts/dominicanfit.blade.php` y `resources/views/components/layouts/dominicanfit.blade.php`; los tokens y estilos quedan inactivos sin el atributo.
+- Prueba focalizada: `php artisan test --compact tests/Feature/DashboardTest.php --filter="Futuristic Fitness theme"` — 1 prueba, 4 aserciones, correcta.
+- Pruebas de regresión: `php artisan test --compact tests/Feature/DashboardTest.php tests/Feature/DominicanFitFeatureTest.php` — 14 pruebas, 52 aserciones, correctas.
+- Suite completa: `php artisan test --compact` — 79 pruebas, 263 aserciones, correctas.
+- Build: `npm.cmd run build` — Vite 6.1.1 compila; permanecen advertencias runtime preexistentes para `/dominicanfit/acceso/manrope.woff2` y `/dominicanfit/manrope.woff2`.
+- Limitación: no se obtuvieron capturas antes/después ni validación renderizada porque el navegador IAB no pudo conectarse en esta sesión.
+- Alcance pendiente: FF-02 y las fases posteriores no se iniciaron.

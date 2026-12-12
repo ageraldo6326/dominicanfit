@@ -94,7 +94,7 @@ new #[Layout('layouts.dominicanfit')] class extends Component
     }
 }; ?>
 
-<div>
+<div class="df-progreso-page">
     <div class="df-contenido grid gap-7">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -128,13 +128,12 @@ new #[Layout('layouts.dominicanfit')] class extends Component
             $chartPath = $chartPoints->map(fn (array $point, int $index): string => ($index === 0 ? 'M' : 'L').number_format($point['x'], 2, '.', '').' '.number_format($point['y'], 2, '.', ''))->implode(' ');
             $chartUnit = $chartMetric === 'weight' ? ($chartMeasurements[0]->weight_unit ?? auth()->user()->profile?->weight_unit ?? 'lb') : '%';
             $chartTitle = $chartMetric === 'weight' ? 'Peso corporal' : 'Grasa corporal';
-            $chartColor = $chartMetric === 'weight' ? '#14b4a2' : '#7752f4';
             $barWidth = min(58, max(16, 480 / max(count($chartMeasurements), 1) - 8));
         @endphp
 
         <div class="df-progreso">
             <div class="grid gap-5">
-                <section class="df-indicador relative isolate overflow-hidden rounded-[22px] p-7 shadow-df-panel">
+                <section class="df-indicador relative isolate overflow-hidden rounded-[22px] p-6 shadow-df-panel sm:p-7">
                     <img src="{{ asset('dominicanfit/'.(auth()->user()->profile?->sex === 'F' ? 'perfil-mujer.webp' : 'perfil-hombre.webp')) }}" alt="" class="pointer-events-none absolute -right-[18%] -top-[5%] -z-10 h-[115%] w-auto max-w-none">
                     <p class="text-sm font-bold text-df-muted">Grasa corporal</p>
                     @if ($this->latestMeasurement)
@@ -155,7 +154,7 @@ new #[Layout('layouts.dominicanfit')] class extends Component
                 <section class="rounded-[22px] border border-df-border bg-white p-6 shadow-df-panel">
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div><h2 class="text-lg font-extrabold">Evolución</h2><p class="mt-1 text-sm text-df-muted">Compara tus registros con claridad.</p></div>
-                        <button type="button" wire:click="openMeasurement" class="rounded-xl bg-df-action px-4 py-2 text-sm font-extrabold text-white shadow-sm hover:bg-df-action-hover">+ Nueva evaluación</button>
+                        <button type="button" wire:click="openMeasurement" class="min-h-14 rounded-xl bg-df-action px-4 py-3 text-sm font-extrabold text-df-on-action shadow-sm hover:bg-df-action-hover">+ Nueva evaluación</button>
                         <div class="flex gap-1 rounded-xl bg-df-background p-1" aria-label="Período del gráfico">
                             @foreach ([30 => '1M', 90 => '3M', 180 => '6M', 365 => '1A'] as $days => $label)
                                 <button type="button" wire:click="$set('period', {{ $days }})" class="rounded-lg px-3 py-2 text-xs font-extrabold {{ $period === $days ? 'bg-white text-df-action shadow-sm' : 'text-df-muted' }}" aria-pressed="{{ $period === $days ? 'true' : 'false' }}">{{ $label }}</button>
@@ -184,31 +183,31 @@ new #[Layout('layouts.dominicanfit')] class extends Component
                         @if ($chartPoints->isEmpty())
                             <div class="flex h-56 items-center justify-center text-center text-sm text-df-muted">No hay registros de {{ strtolower($chartTitle) }} para este período.</div>
                         @else
-                            <svg viewBox="0 0 628 180" class="df-chart h-56 w-full overflow-visible" role="img" aria-label="Gráfico de {{ strtolower($chartTitle) }} en {{ $chartType === 'line' ? 'línea' : 'barras' }}">
+                            <svg viewBox="0 0 628 180" class="df-chart df-chart-{{ $chartMetric }} h-56 w-full overflow-visible" role="img" aria-label="Gráfico de {{ strtolower($chartTitle) }} en {{ $chartType === 'line' ? 'línea' : 'barras' }}">
                                 <line x1="52" y1="24" x2="576" y2="24" stroke="#e7e8f0" stroke-dasharray="4 5" />
                                 <line x1="52" y1="83" x2="576" y2="83" stroke="#e7e8f0" stroke-dasharray="4 5" />
                                 <line x1="52" y1="142" x2="576" y2="142" stroke="#dfe1ec" />
-                                <text class="df-chart-axis" x="0" y="30" fill="#6e7287" font-size="17">{{ number_format($chartMaximum, 1) }}</text>
-                                <text class="df-chart-axis" x="0" y="148" fill="#6e7287" font-size="17">{{ number_format($chartMinimum, 1) }}</text>
+                                <text class="df-chart-axis" x="0" y="30" font-size="17">{{ number_format($chartMaximum, 1) }}</text>
+                                <text class="df-chart-axis" x="0" y="148" font-size="17">{{ number_format($chartMinimum, 1) }}</text>
                                 @if ($chartType === 'bar')
                                     @foreach ($chartPoints as $index => $point)
-                                        <rect x="{{ $point['x'] - $barWidth / 2 }}" y="{{ $point['y'] }}" width="{{ $barWidth }}" height="{{ 142 - $point['y'] }}" rx="6" fill="{{ $chartMetric === 'fat' && $point['measurement']->method === 'weight' ? '#14b4a2' : $chartColor }}" opacity=".88"><title>{{ $point['measurement']->measured_on->isoFormat('D MMM') }}: {{ number_format($point['value'], 1) }} {{ $chartUnit }} · {{ $point['measurement']->method_label }}</title></rect>
+                                        <rect x="{{ $point['x'] - $barWidth / 2 }}" y="{{ $point['y'] }}" width="{{ $barWidth }}" height="{{ 142 - $point['y'] }}" rx="6" fill="{{ $chartMetric === 'fat' && $point['measurement']->method === 'weight' ? 'var(--df-chart-weight-series)' : 'var(--df-chart-series)' }}" opacity=".88"><title>{{ $point['measurement']->measured_on->isoFormat('D MMM') }}: {{ number_format($point['value'], 1) }} {{ $chartUnit }} · {{ $point['measurement']->method_label }}</title></rect>
                                         @if (count($chartPoints) <= 12 || $index === 0 || $index === $chartPoints->count() - 1 || $index === (int) floor(($chartPoints->count() - 1) / 2))
-                                            <text class="df-chart-label" x="{{ $point['x'] }}" y="{{ max(20, $point['y'] - 9) }}" text-anchor="middle" fill="#25243c" font-size="16" font-weight="700">{{ number_format($point['value'], 1) }} {{ $chartUnit }}</text>
+                                            <text class="df-chart-label" x="{{ $point['x'] }}" y="{{ max(20, $point['y'] - 9) }}" text-anchor="middle" font-size="16" font-weight="700">{{ number_format($point['value'], 1) }} {{ $chartUnit }}</text>
                                         @endif
                                     @endforeach
                                 @else
-                                    <path d="{{ $chartPath }}" fill="none" stroke="{{ $chartColor }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="{{ $chartPath }}" fill="none" stroke="var(--df-chart-series)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
                                     @foreach ($chartPoints as $index => $point)
-                                        <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="5" fill="white" stroke="{{ $chartMetric === 'fat' && $point['measurement']->method === 'weight' ? '#14b4a2' : $chartColor }}" stroke-width="3"><title>{{ $point['measurement']->measured_on->isoFormat('D MMM') }}: {{ number_format($point['value'], 1) }} {{ $chartUnit }} · {{ $point['measurement']->method_label }}</title></circle>
+                                        <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="5" fill="var(--df-chart-point)" stroke="{{ $chartMetric === 'fat' && $point['measurement']->method === 'weight' ? 'var(--df-chart-weight-series)' : 'var(--df-chart-series)' }}" stroke-width="3"><title>{{ $point['measurement']->measured_on->isoFormat('D MMM') }}: {{ number_format($point['value'], 1) }} {{ $chartUnit }} · {{ $point['measurement']->method_label }}</title></circle>
                                         @if (count($chartPoints) <= 12 || $index === 0 || $index === $chartPoints->count() - 1 || $index === (int) floor(($chartPoints->count() - 1) / 2))
-                                            <text class="df-chart-label" x="{{ $point['x'] }}" y="{{ max(20, $point['y'] - 12) }}" text-anchor="middle" fill="#25243c" font-size="16" font-weight="700">{{ number_format($point['value'], 1) }} {{ $chartUnit }}</text>
+                                            <text class="df-chart-label" x="{{ $point['x'] }}" y="{{ max(20, $point['y'] - 12) }}" text-anchor="middle" font-size="16" font-weight="700">{{ number_format($point['value'], 1) }} {{ $chartUnit }}</text>
                                         @endif
                                     @endforeach
                                 @endif
                                 @foreach ($chartPoints as $index => $point)
                                     @if ($index === 0 || $index === $chartPoints->count() - 1 || ($chartPoints->count() > 2 && $index === (int) floor(($chartPoints->count() - 1) / 2)))
-                                        <text class="df-chart-axis" x="{{ $point['x'] }}" y="170" text-anchor="middle" fill="#6e7287" font-size="17">{{ $point['measurement']->measured_on->isoFormat('D MMM') }}</text>
+                                        <text class="df-chart-axis" x="{{ $point['x'] }}" y="170" text-anchor="middle" font-size="17">{{ $point['measurement']->measured_on->isoFormat('D MMM') }}</text>
                                     @endif
                                 @endforeach
                             </svg>
