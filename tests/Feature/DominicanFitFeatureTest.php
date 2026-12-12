@@ -30,6 +30,18 @@ test('the summary keeps one combined measurement timeline', function () {
         ->assertSet('chartMetric', 'weight');
 });
 
+test('the new evaluation action opens the persistent Flux modal', function () {
+    $user = User::factory()->create();
+
+    Livewire::actingAs($user)->test('bodycomposition')
+        ->assertSee('wire:click="openMeasurement"', false);
+
+    Livewire::actingAs($user)->test('measurementeditor')
+        ->call('open')
+        ->assertSet('open', true)
+        ->assertSee('data-flux-modal', false);
+});
+
 test('the recent measurements remain unified while the chart changes metric', function () {
     $user = User::factory()->create();
     Profile::factory()->for($user)->create(['birth_date' => '1986-01-15', 'sex' => 'M', 'height_cm' => 175]);
@@ -54,6 +66,64 @@ test('the recent measurements remain unified while the chart changes metric', fu
         ->call('setChartMetric', 'weight')
         ->assertSee('Peso corporal')
         ->assertSee('183.0 lb');
+});
+
+test('weight progress includes machine weights and the selected metric drives the card and series', function () {
+    $user = User::factory()->create();
+    Profile::factory()->for($user)->create(['weight_unit' => 'lb']);
+    BodyFatMeasurement::factory()->for($user)->create([
+        'method' => 'gym',
+        'measured_on' => '2026-10-09',
+        'fat_percent' => 26.0,
+        'weight_value' => 170.0,
+        'weight_unit' => 'lb',
+    ]);
+    BodyFatMeasurement::factory()->for($user)->create([
+        'method' => 'weight',
+        'measured_on' => '2026-11-09',
+        'fat_percent' => 24.0,
+        'weight_value' => 168.0,
+        'weight_unit' => 'lb',
+    ]);
+    BodyFatMeasurement::factory()->for($user)->create([
+        'method' => 'gym',
+        'measured_on' => '2026-12-09',
+        'fat_percent' => 25.0,
+        'weight_value' => 166.0,
+        'weight_unit' => 'lb',
+    ]);
+
+    Livewire::actingAs($user)->test('bodycomposition')
+        ->call('setChartMetric', 'weight')
+        ->assertSee('166.0 lb')
+        ->assertSee('170.0 lb')
+        ->assertSee('168.0 lb')
+        ->assertSee('Peso corporal · lb')
+        ->call('setChartMetric', 'fat')
+        ->assertSee('data-method="gym"', false)
+        ->assertSee('data-method="weight"', false);
+});
+
+test('progress charts use a mobile geometry with effective readable SVG sizes', function () {
+    $user = User::factory()->create();
+    Profile::factory()->for($user)->create(['weight_unit' => 'lb']);
+    BodyFatMeasurement::factory()->for($user)->create([
+        'method' => 'gym',
+        'measured_on' => '2026-12-09',
+        'fat_percent' => 25.0,
+        'weight_value' => 166.0,
+        'weight_unit' => 'lb',
+    ]);
+
+    Livewire::actingAs($user)->test('bodycomposition')
+        ->assertSee('viewBox="0 0 260 240"', false)
+        ->assertSee('preserveAspectRatio="xMidYMid meet"', false)
+        ->assertSee('font-size="15"', false)
+        ->assertSee('font-size="13"', false)
+        ->assertSee('stroke-width="2.7"', false)
+        ->assertSee('r="4.3"', false)
+        ->call('setChartType', 'bar')
+        ->assertSee('viewBox="0 0 260 240"', false);
 });
 
 test('the summary uses the profile sex to select its image', function () {

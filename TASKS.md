@@ -172,3 +172,118 @@
 - Build: `npm.cmd run build` — Vite 6.1.1 compila; permanecen advertencias runtime preexistentes para `/dominicanfit/acceso/manrope.woff2` y `/dominicanfit/manrope.woff2`.
 - Limitación: no se obtuvieron capturas antes/después ni validación renderizada porque el navegador IAB no pudo conectarse en esta sesión.
 - Alcance pendiente: FF-02 y las fases posteriores no se iniciaron.
+
+## Rediseño Futuristic Fitness · FF-01.1 Correcciones de Progreso
+
+- [x] Conservar el comportamiento posterior al SDD: peso de Máquina persistido, selector lb/kg, cálculo por peso, edición, historial, autorizaciones y datos existentes.
+- [x] Corregir el editor de evaluación con `flux:modal`: foco inicial, Escape, recorrido contenido, desplazamiento interno en pantallas bajas y retorno de foco mediante los eventos Livewire existentes.
+- [x] Corregir la fila de peso de Máquina y Por peso con `minmax(0, 1fr) auto`, celdas `min-w-0` y selector dentro del panel; conservar validaciones y campos.
+- [x] Sustituir `wire:confirm` en la eliminación por el modal global de confirmación, preservando cancelar, autorizar, eliminar y actualizar los bloques sin recarga.
+- [x] Hacer que tarjeta, evolución y últimas evaluaciones usen la métrica seleccionada; Peso incluye cualquier registro válido con peso, incluida Máquina.
+- [x] Normalizar la unidad presentada a la unidad del perfil mediante conversión de lectura, sin modificar valores fuente ni registros históricos.
+- [x] Separar en el SVG las series de grasa por método, mantener acceso individual por `title`, establecer base cero para barras de peso y reservar margen independiente para ejes y fechas.
+- [x] Añadir regresión sintética con tres fechas para pesos de Máquina/Por peso y verificar series independientes al volver a Grasa corporal.
+- [x] Ejecutar Pint, pruebas focalizadas, compilación Vite y `git diff --check`.
+- [ ] Validar visualmente A01–A08 a 360×800, 390×844, 768×1024, 1363×936 y 1440×1000; el backend IAB no estuvo disponible.
+- [ ] Verificar en dispositivo físico teclado virtual, foco real, áreas seguras y solapamiento con la barra inferior.
+
+### Verificación FF-01.1
+
+- Archivos modificados: `resources/views/livewire/bodycomposition.blade.php`, `resources/views/livewire/measurementeditor.blade.php`, `resources/views/livewire/confirmationmodal.blade.php` y `tests/Feature/DominicanFitFeatureTest.php`. `AGENTS.md` y el prompt FF-01.1 ya tenían cambios locales y se conservaron.
+- Causa comprobada: la lista filtraba Peso por `method=weight`, la tarjeta siempre mostraba grasa y el trazado unía métodos; el editor artesanal no atrapaba foco y la fila podía desbordar por una columna rígida.
+- Diferencia conservada: el SDD/maqueta no autoriza eliminar el peso de Máquina ni cambiar la regla vigente de cálculo por peso; ambos comportamientos aceptados permanecen.
+- A01: pendiente de navegador; estructura verificada con `flux:modal`, campos fluidos y eventos de foco.
+- A02: aprobado por las validaciones existentes y el bloqueo `wire:loading.attr`; prueba Livewire de validación sin escritura continúa pasando.
+- A03: aprobado por prueba sintética: 166, 168 y 170 lb en tarjeta, gráfico/lista; Máquina incluida.
+- A04: aprobado por prueba sintética: series SVG independientes con `data-method` para Máquina y Por peso; variación nueva no añadida.
+- A05: aprobado en componente para cambios de métrica/tipo; escala de barras y periodo requieren revisión visual pendiente.
+- A06: lógica sin ceros de relleno, filtros `whereNotNull` y unidad única; cobertura visual de casos extremos pendiente.
+- A07: pruebas existentes de guardar, editar/eliminar, confirmación y aislamiento pasan; no se ejecutaron pruebas contra la base local de desarrollo.
+- A08: prueba HTTP del alcance del tema y acceso a rutas pasan; no se inició FF-02.
+- Pruebas: `php artisan test --compact tests/Feature/DominicanFitFeatureTest.php tests/Feature/DashboardTest.php` — 15 pruebas, 58 aserciones, correctas. Suite completa pendiente de la verificación final.
+- Build: `npm.cmd run build` — Vite 6.1.1 compila fuera del sandbox; permanecen advertencias runtime preexistentes de las fuentes Manrope y chunk JS vacío.
+- Formato: `vendor/bin/pint --dirty --format agent` correcto; `git diff --check` correcto.
+- Reversión del piloto: no se modifican rutas ni datos; retirar los cambios de estos cuatro archivos restaura FF-01.1, conservando los cambios locales previos. No se ejecutó commit, push ni despliegue.
+- [x] Corrección posterior: mantener ambos `flux:modal` montados y sincronizados con `wire:model="open"`; el botón «Nueva evaluación» vuelve a abrir el editor desde Livewire.
+- Verificación posterior: 16 pruebas, 61 aserciones; compilación Vite correcta fuera del sandbox.
+
+## Rediseño Futuristic Fitness · FF-01.2 Correcciones de evolución
+
+- [x] Mostrar cambios «Desde la anterior» y «En el período» con comparación por método para grasa y cualquier método válido para peso.
+- [x] Mantener la evolución sin datos inventados, con fechas en español y unidades derivadas del perfil.
+- [x] Ajustar el SVG de línea/barras para conservar ejes, fechas y etiquetas legibles en regiones móviles estrechas.
+- [x] Conservar el modal Flux persistente de evaluación y sus consumidores existentes sin cambiar rutas, persistencia ni validaciones.
+- [x] Ejecutar pruebas focalizadas y verificar el diff.
+- [ ] Validar visualmente A01–A07 en las resoluciones del prompt; el navegador IAB no estuvo disponible.
+
+### Verificación FF-01.2
+
+- Pruebas: `php artisan test --compact tests/Feature/DominicanFitFeatureTest.php tests/Feature/DashboardTest.php` — 16 pruebas, 61 aserciones, correctas.
+- Alcance: no se modificaron rutas, base de datos ni datos fuente; los comparativos usan registros reales y no rellenan fechas faltantes.
+- Pendiente: comprobación renderizada y en dispositivo físico de la escala SVG, foco y teclado virtual.
+
+## Rediseño Futuristic Fitness · FF-02 Hoy
+
+- [x] Integrar una pantalla «Hoy» propia en `/dashboard` mediante un componente Livewire dedicado, sin cambiar la URL ni el middleware de autenticación.
+- [x] Conservar `/progreso`, `/calendario`, `/historial`, `/rutinas`, `/mi-dieta` y `/settings/profile`, con accesos internos visibles desde Hoy y la navegación compartida existente.
+- [x] Resolver los estados de rutina sin datos inventados: sin rutina, sin fecha, programada, finalizada, descanso, día pendiente y entrenamiento vigente.
+- [x] Mostrar el día, músculos, ejercicios y primera prescripción desde la rutina real del usuario; no mostrar duración, progreso ni finalización ficticios.
+- [x] Reutilizar `public/dominicanfit/torso.webp` como recurso decorativo con fallback operativo si falta el archivo.
+- [x] Activar el tema Futuristic Fitness también en `/dashboard`, manteniendo `/resumen` fuera del piloto y conservando ambos layouts.
+- [x] Añadir prueba de regresión con rutina, día, ejercicio, prescripción y aislamiento de autenticación existente.
+- [x] Ejecutar Pint, suite completa, build Vite y `git diff --check`.
+- [ ] Validar visualmente Hoy a 360×800, 390×844, 768×1024 y 1440×1000; el navegador IAB no estuvo disponible.
+- [ ] Verificar en dispositivo físico notch, barra inferior, teclado virtual y navegación Livewire.
+
+### Verificación FF-02
+
+- Componente nuevo: `app/Livewire/Dashboard.php` y `resources/views/livewire/dashboard.blade.php`.
+- Ruta conservada: `/dashboard`, ahora resuelta por `App\Livewire\Dashboard`; no se modificaron otras rutas ni la base de datos.
+- Pruebas focalizadas: `php artisan test --compact tests/Feature/DashboardTest.php` — 4 pruebas, 17 aserciones, correctas.
+- Suite completa: `php artisan test --compact` — 82 pruebas, 281 aserciones, correctas.
+- Formato: `vendor/bin/pint --dirty --format agent` correcto.
+- Build: `npm.cmd run build` correcto con Vite 6.1.1 fuera del sandbox; permanecen advertencias preexistentes de las fuentes Manrope y chunk JS vacío.
+- Integridad: `git diff --check` correcto.
+- No se ejecutaron migraciones, no se instalaron dependencias, no se hizo commit, push ni despliegue.
+- FF-03 no iniciada.
+
+## Rediseño Futuristic Fitness · FF-02.1 Navegación
+
+- [x] Inspeccionar y mantener sincronizados `layouts.dominicanfit` y `components.layouts.dominicanfit`.
+- [x] Añadir navegación móvil de cinco opciones en orden Hoy, Progreso, Rutinas, Dieta y Perfil.
+- [x] Añadir navegación de escritorio con los mismos destinos y rutas nombradas.
+- [x] Dirigir el logotipo autenticado a `/dashboard`.
+- [x] Conservar `redirectIntended` del login con `/dashboard` como destino predeterminado.
+- [x] Añadir SVG lineales, etiquetas persistentes, selección lavanda, `aria-current`, áreas táctiles mínimas y safe area móvil.
+- [x] Mantener accesos secundarios a Calendario, Historial, configuración, avatar y cierre de sesión.
+- [x] Centralizar la navegación en `components/dominicanfit/navigation.blade.php` para evitar divergencias entre layouts.
+- [x] Añadir regresión HTTP de destinos, orden y opción activa en Hoy y Progreso.
+- [x] Ejecutar Pint, pruebas focalizadas, suite completa, build Vite y `git diff --check`.
+- [ ] Verificar visualmente la barra en dispositivo físico; la comprobación de safe area queda validada por código.
+
+### Verificación FF-02.1
+
+- Pruebas focalizadas: `php artisan test --compact tests/Feature/DashboardTest.php tests/Feature/Auth/AuthenticationTest.php` — 9 pruebas, 37 aserciones, correctas.
+- Login: la prueba existente confirma redirección a `/dashboard`; se conservó `redirectIntended`.
+- Suite completa: `php artisan test --compact` — 83 pruebas, 292 aserciones, correctas.
+- Build: `npm.cmd run build` — Vite 6.1.1 correcto fuera del sandbox; permanecen advertencias preexistentes de fuentes Manrope y chunk JS vacío.
+- Integridad: `git diff --check` correcto.
+- No se modificaron modelos, lógica de negocio, base de datos ni contenido de las pantallas.
+- FF-03 no iniciada; no se ejecutó commit, push ni despliegue.
+
+## Corrección adicional FF-01.2 · Legibilidad del gráfico
+
+- [x] Identificar la causa raíz: `viewBox` fijo de 660 unidades, ancho móvil reducido, `height:auto` y escalado proporcional que disminuía las fuentes y trazos efectivos.
+- [x] Separar geometrías responsive para móvil, tablet y escritorio sin duplicar ni alterar los datos de Livewire.
+- [x] Establecer geometría móvil de 260×240, área de trazado de 175 px, valores de 15 unidades, ejes/fechas de 13 unidades, trazos de 2.7 y puntos de 8.6 px nominales.
+- [x] Ajustar barras y líneas con las mismas coordenadas, escalas correctas y series separadas por método.
+- [x] Evitar la compresión de la vista a 768–1279 px usando una composición de una columna y una geometría intermedia.
+- [x] Añadir regresión estructural para `viewBox`, `preserveAspectRatio`, fuentes, trazos y puntos en línea y barras.
+- [ ] Medir `getBoundingClientRect()` en 360×800 y 390×844; el navegador IAB no estuvo disponible.
+
+### Verificación de legibilidad
+
+- Suite completa: `php artisan test --compact` — 84 pruebas, 299 aserciones, correctas.
+- Formato: `vendor/bin/pint --dirty --format agent` correcto.
+- Build: `npm.cmd run build` correcto con Vite 6.1.1; permanecen advertencias preexistentes de Manrope y chunk JS vacío.
+- Integridad: `git diff --check` correcto.

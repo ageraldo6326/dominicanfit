@@ -81,9 +81,12 @@ button,
     .df-indicador { background: linear-gradient(115deg, #f2efff, #eae5ff 45%, #d1c4fe); }
     .df-contenido { width: min(1184px, 91%); margin-inline: auto; }
     .df-progreso { display: grid; grid-template-columns: minmax(0, 35fr) minmax(0, 65fr); gap: 22px; }
-    @media (max-width: 740px) {
+    @media (max-width: 1023px) {
         .df-contenido { width: min(580px, calc(100% - 32px)); }
         .df-progreso { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+    }
+    @media (min-width: 1024px) and (max-width: 1279px) {
+        .df-progreso { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     }
 }
 

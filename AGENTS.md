@@ -188,6 +188,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 </laravel-boost-guidelines>
 
 <!-- DF-FF:INICIO -->
+
 ## Dirección visual de DominicanFit · Futuristic Fitness
 
 Ángel eligió Futuristic Fitness para las nuevas interfaces y para el rediseño progresivo de las pantallas existentes. Aplica las reglas siguientes dentro del alcance solicitado. Conserva las demás instrucciones del proyecto.
@@ -207,6 +208,20 @@ Para tareas de interfaz, localiza `docs/dominicanfit/diseno/futuristic-fitness/`
 - En el alcance visual autorizado, la guía Futuristic Fitness sustituye la apariencia anterior. Las referencias UI-01 a UI-07 siguen sirviendo para verificar contenido, navegación, estados y funciones. Conserva las referencias anteriores y los recursos en uso.
 - La imagen de «Hoy» orienta la composición. Mantén el logotipo, los nombres y los destinos reales del proyecto. Una cifra, etiqueta o acción de la maqueta no autoriza a crear datos ni funcionalidades. Evita incrustar capturas como interfaz.
 
+## Evolución del producto mediante Vibe Coding
+
+- DominicanFit evoluciona mediante SDD y Vibe Coding.
+- Las funcionalidades implementadas posteriormente al SDD
+  y aceptadas por el propietario forman parte del producto.
+- Una diferencia entre documentación y código no constituye
+  automáticamente un error.
+- Conserva las funcionalidades existentes, incluso aquellas
+  que todavía no estén documentadas.
+- Nunca elimines ni reviertas una funcionalidad únicamente
+  para recuperar la conformidad con un SDD anterior.
+- Documenta las diferencias identificadas en TASKS.md.
+- Prioriza las decisiones explícitas más recientes del usuario.
+
 ### Reglas permanentes de interfaz
 
 1. Diseña primero para celular. Prioriza la tarea actual, controles táctiles de al menos 48 × 48 px, etiquetas legibles, navegación al alcance del pulgar, áreas seguras y formularios utilizables con teclado virtual. Comprueba que la barra inferior no tape campos, botones ni el último elemento.
@@ -215,4 +230,4 @@ Para tareas de interfaz, localiza `docs/dominicanfit/diseno/futuristic-fitness/`
 4. Reutiliza Blade, Livewire, el modal global y los componentes existentes. Conserva enlaces, eventos, validaciones, foco, acciones de cancelar y aceptar y estados de carga y error. No dupliques la lógica en JavaScript. Respeta movimiento reducido y señala el estado también mediante texto o icono.
 5. Un rediseño visual conserva rutas, contratos de datos, autenticación, Policies, cálculos, unidades, historial, permisos de imágenes privadas y estructuras de base de datos. Si una idea requiere alterar un flujo o añadir persistencia, sepárala del cambio visual y documenta la dependencia.
 6. Antes de modificar una pantalla, identifica su comportamiento actual y los demás consumidores de sus componentes. Usa cambios acotados y reversibles. Compara antes y después, verifica la interacción con Livewire y registra los resultados reales. Incluye un mensaje de commit sugerido al entregar cambios. Sugerirlo no autoriza ejecutar el commit.
-<!-- DF-FF:FIN -->
+ <!-- DF-FF:FIN -->

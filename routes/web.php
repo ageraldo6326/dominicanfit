@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Dashboard;
 use App\Livewire\Diets;
 use App\Livewire\WeeklyRoutines;
 use Illuminate\Support\Facades\Route;
@@ -9,7 +10,7 @@ Route::get('/', function () {
     return view('dominicanfit.publico.inicio');
 })->name('home');
 
-Volt::route('dashboard', 'bodycomposition')
+Route::get('dashboard', Dashboard::class)
     ->middleware(['auth'])
     ->name('dashboard');
 

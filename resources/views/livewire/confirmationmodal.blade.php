@@ -27,10 +27,12 @@ new class extends Component
         $this->message = $message;
         $this->confirmLabel = $confirmLabel;
         $this->open = true;
+        $this->dispatch('confirmation-opened');
     }
 
     public function close(): void
     {
+        $this->dispatch('confirmation-closed');
         $this->resetState();
     }
 
@@ -51,23 +53,19 @@ new class extends Component
     }
 }; ?>
 
-<div>
-    @if ($open)
-        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-df-ink/35 p-4" role="dialog" aria-modal="true" aria-labelledby="confirmation-title" aria-describedby="confirmation-message" wire:keydown.escape="close">
-            <div class="w-full max-w-md rounded-[22px] bg-white p-6 shadow-2xl">
+<div x-data="{ returnFocus: null }" x-on:confirmation-opened.window="returnFocus = document.activeElement" x-on:confirmation-closed.window="$nextTick(() => returnFocus?.focus())">
+    <flux:modal name="confirmation-modal" wire:model="open" focusable wire:close="close" class="w-full max-w-md rounded-[22px] p-6">
                 <div class="flex items-start justify-between gap-4">
                     <div>
                         <p class="text-sm font-bold text-df-action">Confirmar acción</p>
                         <h2 id="confirmation-title" class="mt-1 text-xl font-extrabold text-df-ink">{{ $title }}</h2>
                     </div>
-                    <button type="button" wire:click="close" class="rounded-full p-2 text-2xl leading-none text-df-muted hover:bg-df-background" aria-label="Cerrar">×</button>
+                    <button type="button" wire:click="close" class="min-h-12 min-w-12 rounded-full p-2 text-2xl leading-none text-df-muted hover:bg-df-background" aria-label="Cerrar">×</button>
                 </div>
                 <p id="confirmation-message" class="mt-4 text-sm leading-6 text-df-muted">{{ $message }}</p>
                 <div class="mt-6 grid grid-cols-2 gap-3">
                     <button type="button" wire:click="close" class="rounded-xl border-2 border-df-border px-4 py-3 text-sm font-extrabold text-df-ink hover:bg-df-background">Cancelar</button>
                     <button type="button" wire:click="confirm" wire:loading.attr="disabled" class="rounded-xl bg-red-600 px-4 py-3 text-sm font-extrabold text-white hover:bg-red-700 disabled:opacity-60">{{ $confirmLabel }}</button>
                 </div>
-            </div>
-        </div>
-    @endif
+    </flux:modal>
 </div>
