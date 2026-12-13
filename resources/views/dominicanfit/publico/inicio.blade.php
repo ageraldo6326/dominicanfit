@@ -88,11 +88,12 @@
                 @if(Route::has('register'))
                         <a href="{{ route('register') }}" class="dfp-btn dfp-primary">Crear mi cuenta</a>
                     @else
-                        <a class="dfp-btn dfp-primary" href="{{ route('login') }}">Iniciar sesión</a>
+                        <a class="dfp-btn dfp-login-button" href="{{ route('login') }}">Iniciar sesión</a>
                     @endif
             @endauth
                     <a class="dfp-btn dfp-outline" href="#como-funciona">Ver cómo funciona</a>
                 </div>
+                <a class="dfp-privacy-note" href="{{ route('privacidad') }}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg><span>Tus datos son confidenciales</span></a>
             </div>
         </div>
     </section>
@@ -170,7 +171,7 @@
 <footer class="dfp-footer">
     <div class="dfp-wrap flex items-center justify-between">
         <div><p class="dfp-footer-kicker">DominicanFit</p><p>Tu cuerpo, tu progreso.</p></div>
-        <div class="dfp-footer-links"><a href="#inicio">Volver al inicio</a><a href="{{ route('login') }}">Iniciar sesión</a></div>
+        <div class="dfp-footer-links"><a href="#inicio">Volver al inicio</a><a href="{{ route('login') }}">Iniciar sesión</a><a href="{{ route('privacidad') }}">Privacidad</a></div>
     </div>
 </footer>
 </div>

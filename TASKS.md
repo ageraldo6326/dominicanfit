@@ -450,3 +450,27 @@
 - Pint: `vendor/bin/pint --dirty --format agent` correcto. Build: `npm.cmd run build` correcto fuera del sandbox; permanecen advertencias preexistentes de fuentes Manrope no resueltas en build y chunk JS vacío.
 - Integridad: `git diff --check` correcto.
 - No se ejecutaron migraciones, no se hizo commit, push, despliegue ni se inició FF-06.2.
+
+## Rediseño Futuristic Fitness · FF-06.1.1 Privacidad y consentimiento
+
+- [x] Auditar la landing, rutas públicas, layout, autenticación, almacenamiento, modelos, migraciones, eliminación de cuenta, analítica y recursos antes de editar.
+- [x] Crear respaldo externo verificable de los archivos objetivo: `C:\Users\18297\AppData\Local\Temp\dominicanfit-ff0611-privacy-backup-20261213` con `SHA256SUMS.csv`.
+- [x] Crear la ruta pública `GET /privacidad` nombrada `privacidad`, accesible con y sin sesión, sin modificar rutas ni permisos existentes.
+- [x] Integrar aviso Futuristic Fitness con cinco secciones, SEO/canonical, navegación de retorno, CTA de cuenta y footer real.
+- [x] Ajustar la composición visual de privacidad al look and feel de la landing: hero dividido, sello futurista, índice lateral y lectura editorial responsive.
+- [x] Añadir «Tus datos son confidenciales» bajo el grupo de acciones de la landing y «Privacidad» en el footer.
+- [x] Añadir WhatsApp `+1 829 763 9977` solo como inicio de consulta, con mensaje genérico, acción explícita, `target="_blank"` y sin envío de datos.
+- [x] Documentar la correspondencia real: datos tratados, cuenta, perfil, mediciones, rutinas, dieta, avatar, autenticación, eliminación y ausencia de analítica detectada.
+- [x] Identificar como pendientes el responsable legal, domicilio, encargados, alojamiento, destinatarios, conservación, limpieza del avatar y consentimiento expreso/versionado para datos relativos a salud.
+- [x] Añadir regresiones de privacidad y enlaces en `DominicanFitPublicoTest`.
+- [ ] Confirmar con el responsable los datos legales, proveedores, transferencias, conservación, eliminación operativa y mecanismo técnico de consentimiento antes de publicación definitiva.
+- [ ] Revisar visualmente privacidad y landing en 360×800, 390×844, 768×1024, 1363×936 y 1440×1000; el navegador IAB no estuvo disponible.
+
+### Verificación FF-06.1.1
+
+- Pest focalizado: `php -d opcache.enable_cli=0 vendor/bin/pest --compact tests/Feature/DominicanFitPublicoTest.php` — 7 pruebas, 48 aserciones, correctas.
+- La revisión normativa consultó los artículos 5 y 76 de la Ley 172-13; el artículo 76 exige consentimiento expreso y por escrito para información referente a la salud. El código actual no implementa ese mecanismo, por lo que el aviso lo deja como pendiente.
+- Suite completa: `php -d opcache.enable_cli=0 artisan test --compact` — 100 pruebas, 385 aserciones, correctas.
+- Pint: `vendor/bin/pint --dirty --format agent` correcto. Build: `npm.cmd run build` correcto; permanecen advertencias preexistentes de Manrope no resuelta en build y chunk JS vacío.
+- Integridad: `git diff --check` correcto.
+- No se ejecutaron migraciones, commit, push, despliegue ni FF-06.2.

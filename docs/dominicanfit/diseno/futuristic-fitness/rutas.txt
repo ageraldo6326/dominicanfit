@@ -1,0 +1,49 @@
+<main id="principal">
+<div class="wrap privhero">
+<div><div class="kicker"><i></i> Privacidad</div>
+<h1>Tus datos son<br><em>confidenciales.</em></h1>
+<p>En DominicanFit usamos tus datos para las funciones que eliges. No los usaremos para otros fines ni los compartiremos con fines comerciales sin tu consentimiento previo y expreso.</p>
+<time class="date" datetime="2026-12-13">Actualizado el 13 de diciembre de 2026</time></div>
+<svg class="seal" viewBox="0 0 400 350" aria-hidden="true"><defs><linearGradient id="lila" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7364c5"/><stop offset=".35" stop-color="#decaff"/><stop offset=".62" stop-color="#ab8cff"/><stop offset="1" stop-color="#654aaf"/></linearGradient></defs><path transform="translate(200 175) rotate(-6.209999999999999) scale(1.090)" opacity="0.45" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(-5.52) scale(1.065)" opacity="0.53" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(-4.83) scale(1.040)" opacity="0.62" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(-4.14) scale(1.015)" opacity="0.70" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(-3.4499999999999997) scale(0.990)" opacity="0.78" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(-2.76) scale(0.965)" opacity="0.87" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(-2.07) scale(0.940)" opacity="0.95" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(-1.38) scale(0.915)" opacity="0.45" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(-0.69) scale(0.890)" opacity="0.53" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(0.0) scale(0.865)" opacity="0.62" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(0.69) scale(0.840)" opacity="0.70" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(1.38) scale(0.815)" opacity="0.78" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(2.07) scale(0.790)" opacity="0.87" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(2.76) scale(0.765)" opacity="0.95" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(3.4499999999999997) scale(0.740)" opacity="0.45" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(4.14) scale(0.715)" opacity="0.53" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(4.83) scale(0.690)" opacity="0.62" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(5.52) scale(0.665)" opacity="0.70" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(6.209999999999999) scale(0.640)" opacity="0.78" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(6.8999999999999995) scale(0.615)" opacity="0.87" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(7.59) scale(0.590)" opacity="0.95" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(8.28) scale(0.565)" opacity="0.45" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(8.969999999999999) scale(0.540)" opacity="0.53" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(9.66) scale(0.515)" opacity="0.62" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(10.35) scale(0.490)" opacity="0.70" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(11.04) scale(0.465)" opacity="0.78" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(11.729999999999999) scale(0.440)" opacity="0.87" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(12.419999999999998) scale(0.415)" opacity="0.95" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><path transform="translate(200 175) rotate(13.11) scale(0.390)" opacity="0.45" stroke="url(#lila)" d="M0 -136 Q54 -105 111 -95 C114 28 104 93 0 150 C-104 93 -114 28 -111 -95 Q-54 -105 0 -136 Z"/><g stroke="#CEFA1A" stroke-width="5"><rect x="173" y="157" width="54" height="44" rx="10"/><path d="M184 157v-11a16 16 0 0 1 32 0v11M200 176v7"/></g></svg>
+</div>
+<div class="wrap privbody">
+<aside class="privindex" aria-label="Secciones del aviso">
+<div class="label">En esta página</div>
+<a href="#informacion">Datos que usamos</a>
+<a href="#permiso">Tu consentimiento</a>
+<a href="#acceso">Quién puede acceder</a>
+<a href="#derechos">Tus derechos</a>
+<a href="#contacto">Contacto por WhatsApp</a>
+</aside>
+<article>
+<section id="informacion">
+<h2>Qué datos usamos y para qué</h2>
+<ul>
+<li><strong>Cuenta.</strong> Tu nombre y correo electrónico nos permiten identificar tu cuenta y ayudarte a recuperar el acceso.</li>
+<li><strong>Perfil y mediciones.</strong> Si eliges registrar tu peso o porcentaje de grasa, usamos esos valores y sus fechas para mostrar tu evolución. Si solicitas una estimación, también usamos la estatura, la edad y el sexo de tu ficha.</li>
+<li><strong>Rutinas y alimentación.</strong> Tus ejercicios, días de entrenamiento, objetivo y fecha de inicio permiten organizar tu semana y mostrarte el menú que corresponde a cada día.</li>
+</ul>
+</section>
+<section id="permiso">
+<h2>Tú decides qué autorizas</h2>
+<p>Antes de usar información sobre tu salud te explicaremos la finalidad y te pediremos autorización expresa por escrito. Leer este aviso o navegar por la portada no equivale a dar permiso.</p>
+<p>Si queremos usar tus datos para publicidad, testimonios u otro fin distinto, te pediremos permiso por separado. Puedes decir que no.</p>
+<p class="example"><strong>Por ejemplo,</strong> guardar una medición para ver tu progreso no nos autoriza a publicar tus resultados en redes sociales.</p>
+</section>
+<section id="acceso">
+<h2>Quién puede acceder a tu información</h2>
+<p>Tu ficha, tus rutinas y tus mediciones son privadas. El acceso se limita a ti y a las personas o proveedores autorizados que necesiten esa información para prestar el servicio o atender una solicitud tuya.</p>
+<p>Si una obligación legal exige entregar información a una autoridad competente, limitaremos la entrega a los datos exigidos.</p>
+</section>
+<section id="derechos">
+<h2>Puedes consultar, corregir o solicitar la eliminación de tus datos</h2>
+<p>También puedes retirar una autorización para usos futuros. Si ese permiso es necesario para una función, te explicaremos cómo le afecta tu decisión.</p>
+<p>Antes de entregar, modificar o eliminar información, verificaremos que seas titular de la cuenta. Si debemos conservar algún dato por obligación legal, te explicaremos el motivo.</p>
+</section>
+<section id="contacto">
+<h2>Solicitudes de privacidad</h2>
+<p>Escribe al equipo de DominicanFit al <strong>+1 829 763 9977</strong>. Para empezar, basta con indicar que tienes una consulta de privacidad.</p>
+<a class="cta whats" href="https://wa.me/18297639977?text=Hola%2C%20DominicanFit.%20Quiero%20hacer%20una%20consulta%20sobre%20la%20privacidad%20de%20mis%20datos." target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16a9.4 9.4 0 1 1 4 4L2 22Z"/><path d="M8 7c-2 2 0 5 2 7s5 3 7 1l-3-2-1 1q-3-1-4-4l1-1Z"/></svg>Consultar por WhatsApp</a>
+<p class="notice">Se abrirá WhatsApp, un servicio externo. Tú decides si envías el mensaje. No envíes contraseñas, códigos de verificación, documentos de identidad ni mediciones por el chat.</p>
+</section>
+</article></div></main>

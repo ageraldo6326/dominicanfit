@@ -10,6 +10,8 @@ Route::get('/', function () {
     return view('dominicanfit.publico.inicio');
 })->name('home');
 
+Route::view('privacidad', 'dominicanfit.publico.privacidad')->name('privacidad');
+
 Route::get('dashboard', Dashboard::class)
     ->middleware(['auth'])
     ->name('dashboard');

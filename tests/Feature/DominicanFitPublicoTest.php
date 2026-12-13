@@ -46,6 +46,36 @@ class DominicanFitPublicoTest extends TestCase
             ->assertSeeText('¿La alimentación incluye un plan dominicano?');
     }
 
+    public function test_la_pagina_de_privacidad_es_publica_y_conserva_el_layout(): void
+    {
+        $response = $this->withoutVite()->get(route('privacidad'));
+
+        $response->assertOk()
+            ->assertSeeText('Tus datos son')
+            ->assertSeeText('confidenciales.')
+            ->assertSeeText('Qué datos tratamos')
+            ->assertSeeText('Tú decides qué autorizas')
+            ->assertSeeText('Puedes consultar, corregir o solicitar la eliminación de tus datos')
+            ->assertSeeText('Quién puede acceder a tu información')
+            ->assertSeeText('Solicitudes de privacidad')
+            ->assertSee('rel="canonical"', false)
+            ->assertSee(route('home'))
+            ->assertSee(route('login'))
+            ->assertSee('https://wa.me/18297639977', false)
+            ->assertSee('referrerpolicy="no-referrer"', false)
+            ->assertSee('target="_blank"', false);
+    }
+
+    public function test_la_portada_integra_los_enlaces_de_privacidad_y_contacto(): void
+    {
+        $this->withoutVite()
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee(route('privacidad'))
+            ->assertSeeText('Tus datos son confidenciales')
+            ->assertSeeText('Privacidad');
+    }
+
     public function test_el_acceso_muestra_el_formulario_y_el_regreso(): void
     {
         $this->withoutVite()
