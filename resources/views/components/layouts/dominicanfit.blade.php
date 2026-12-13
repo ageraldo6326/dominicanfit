@@ -18,7 +18,7 @@
             </a>
             @include('components.dominicanfit.navigation')
             <div class="flex items-center gap-3">
-                <flux:button x-data x-on:click="$flux.dark = ! $flux.dark" icon="moon" variant="subtle" square aria-label="Cambiar modo oscuro" />
+                <flux:button class="hidden" x-data x-on:click="$flux.dark = ! $flux.dark" icon="moon" variant="subtle" square aria-label="Cambiar modo oscuro" />
                 <button type="button" wire:click="$dispatch('open-profile')" class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-df-lavender text-sm font-extrabold text-df-action" aria-label="Abrir mi ficha">
                     @if (auth()->user()->profile?->avatar_path)
                         <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url(auth()->user()->profile->avatar_path) }}" alt="" class="size-full object-cover" style="object-position: {{ auth()->user()->profile->avatar_position_x ?? 50 }}% {{ auth()->user()->profile->avatar_position_y ?? 50 }}%">
