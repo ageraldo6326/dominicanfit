@@ -244,8 +244,6 @@
 - Formato: `vendor/bin/pint --dirty --format agent` correcto.
 - Build: `npm.cmd run build` correcto con Vite 6.1.1 fuera del sandbox; permanecen advertencias preexistentes de las fuentes Manrope y chunk JS vacío.
 - Integridad: `git diff --check` correcto.
-- No se ejecutaron migraciones, no se instalaron dependencias, no se hizo commit, push ni despliegue.
-- FF-03 no iniciada.
 
 ## Rediseño Futuristic Fitness · FF-02.1 Navegación
 
@@ -287,3 +285,148 @@
 - Formato: `vendor/bin/pint --dirty --format agent` correcto.
 - Build: `npm.cmd run build` correcto con Vite 6.1.1; permanecen advertencias preexistentes de Manrope y chunk JS vacío.
 - Integridad: `git diff --check` correcto.
+
+## Rediseño Futuristic Fitness · FF-02.2 Corrección de Hoy y días
+
+- [x] Investigar el origen del día mostrado: Hoy usaba el ciclo relativo a `start_date` (`1 + diff % 7`) y no consultaba `routine_weekdays`; además, la vista trataba fila ausente, FK nula y rutina sin ejercicios como descanso.
+- [x] Resolver la fecha civil una sola vez en `America/Santo_Domingo` y usar el día ISO lunes=1…domingo=7 cuando existen asignaciones semanales.
+- [x] Separar sin plan, día sin fila, descanso explícito, rutina futura/finalizada, rutina vigente sin ejercicios y referencia inconsistente; no escribir filas al visitar Hoy.
+- [x] Mostrar la fecha local una sola vez y eliminar «Día N de 7» del contenido de Hoy; conservar el ciclo y cálculo de dieta sin mezclarlo con la rutina.
+- [x] Mantener el fallback del plan fechado posterior a Vibe Coding cuando aún no existen filas de `routine_weekdays`.
+- [x] Añadir regresiones sintéticas para miércoles→viernes, fila ausente, FK nula y aislamiento de la resolución por usuario.
+
+### Verificación FF-02.2
+
+- Causa demostrada: la implementación consultaba `routine.days` por un número derivado de la fecha de inicio; R1/R2 persiste la relación semanal autorizada en `routine_weekdays`. Un inicio en miércoles desplazaba la asignación del viernes y una relación no cargada no podía distinguir descanso explícito.
+- Pruebas focalizadas: `php artisan test --compact tests/Feature/DashboardTest.php tests/Feature/Settings/ProfileUpdateTest.php` — 16 pruebas, 74 aserciones, correctas.
+- Archivos afectados: `app/Livewire/Dashboard.php`, `resources/views/livewire/dashboard.blade.php` y `tests/Feature/DashboardTest.php`.
+- HTML de referencia: se contrastaron estados «Viernes sin planificar», «Hoy toca descanso», «Rutina sin ejercicios» y sesión vigente; sus datos ficticios no se copiaron a producción.
+- Pendiente visual: navegador IAB no disponible; quedan pendientes mediciones renderizadas en 360×800, 390×844 y escritorio.
+
+## Rediseño Futuristic Fitness · FF-03.1 Mi ficha corporal en Perfil
+
+- [x] Adaptar la primera pantalla de FF-03 dentro de `settings/profile`, diferenciando la ficha corporal de cuenta, contraseña y seguridad.
+- [x] Incorporar encabezado con avatar/iniciales, orientación, nombre visible, unidad de peso, sexo con retratos locales y opción accesible para quitar la selección.
+- [x] Añadir selector de estatura pies/pulgadas↔cm con conservación del valor canónico sin edición, validación server-side y errores junto al campo.
+- [x] Mantener peso opcional, avatar privado, posición de avatar, Livewire/Volt, autorizaciones, conversiones, validaciones y flujo de medición pendiente.
+- [x] Usar un único botón «Guardar ficha» para el bloque corporal y conservar los formularios independientes de cuenta y contraseña.
+- [x] Añadir regresión de alternancia de unidades sin pérdida de 175.00 cm y conservar las pruebas existentes de perfil, avatar y contraseña.
+- [x] Reordenar la composición para mostrar «Mi ficha corporal» como primer bloque visible; cuenta y contraseña permanecen debajo sin perder funciones.
+- [x] Activar el tema Futuristic Fitness también en `settings.profile`, conservando el tema histórico en las pantallas aún no migradas.
+- [x] Conectar los botones primarios de Flux con los tokens FF: lima `#CEFA1A` y texto oscuro `#0A0F1B`.
+
+### Verificación FF-03.1
+
+- Archivos afectados: `resources/views/livewire/settings/profile.blade.php` y `tests/Feature/Settings/ProfileUpdateTest.php`.
+- HTML de referencia: se reutilizó la composición de «Mi ficha», segmentación de estatura, retratos, avatar por iniciales, contraste y controles táctiles; se conservaron los contratos reales de Volt y los campos vigentes.
+- Pruebas focalizadas combinadas: `php artisan test --compact tests/Feature/Settings/ProfileUpdateTest.php tests/Feature/DashboardTest.php` — 16 pruebas, 74 aserciones, correctas.
+- Suite completa final: `php artisan test --compact` — 87 pruebas, 312 aserciones, correctas.
+- Formato: `vendor/bin/pint --dirty --format agent` correcto.
+- Build: `npm.cmd run build` — Vite 6.1.1 compila; permanecen advertencias runtime preexistentes de Manrope y chunk JS vacío.
+- Integridad: `git diff --check` correcto.
+- Pendiente visual: sin navegador IAB no se pudo medir `getBoundingClientRect`, teclado virtual, foco real, scrollWidth ni posición de la acción final.
+- Alcance: FF-03 restante, Mis rutinas y Mi dieta no se iniciaron; no se ejecutaron migraciones, no se instalaron dependencias, no se modificaron datos reales, no se hizo commit, push ni despliegue.
+
+## Rediseño Futuristic Fitness · FF-03.2 Nueva y Editar evaluación
+
+- [x] Analizar el editor real `measurementeditor`, sus accesos desde Progreso, Calendario e Historial, el modal Flux y los contratos Livewire existentes.
+- [x] Refactorizar la composición visual sin alterar el bloque PHP: cabecera con cierre accesible, fecha, selector de método, dato dominante, resultado de solo lectura y acciones agrupadas.
+- [x] Rediseñar Máquina con porcentaje de grasa como dato principal, signo `%` integrado visualmente y peso opcional con su unidad original.
+- [x] Rediseñar Por peso con peso y unidad como entrada dominante, resultado estimado separado y fórmula disponible como detalle secundario.
+- [x] Aplicar Manrope, tokens Futuristic Fitness, estados lavanda para método/selección/foco y una única acción lima para guardar.
+- [x] Aislar el tema del editor con `data-df-editor-theme="futuristic"` para que también funcione al abrir el modal desde Calendario e Historial sin migrar esos layouts globalmente.
+- [x] Conservar acciones Livewire, validaciones, cálculos, peso opcional de Máquina, unidades originales, eliminación con confirmación, retorno de foco y navegación existente.
+- [x] Añadir controles táctiles de 48 px, acción principal de 56 px, región desplazable única, soporte de área visible móvil y movimiento reducido.
+
+### Verificación FF-03.2
+
+- Archivos afectados: `resources/views/livewire/measurementeditor.blade.php`, `resources/css/app.css` y `TASKS.md`.
+- Pruebas focalizadas: `php artisan test --compact tests/Feature/DominicanFitFeatureTest.php` — 14 pruebas, 60 aserciones, correctas.
+- Pruebas de navegación y editor: `php artisan test --compact tests/Feature/DashboardTest.php tests/Feature/DominicanFitFeatureTest.php` — 21 pruebas, 97 aserciones, correctas.
+- Suite completa: `php artisan test --compact` — 87 pruebas, 312 aserciones, correctas.
+- Formato: `vendor/bin/pint --dirty --format agent` correcto.
+- Build: `npm.cmd run build` correcto con Vite 6.1.1; permanecen advertencias preexistentes de Manrope no resuelta en rutas absolutas y chunk JS vacío.
+- Integridad: `git diff --check` correcto.
+- Validación visual pendiente: el navegador IAB no está disponible; no se pudieron capturar antes/después ni medir `getComputedStyle()`, `getBoundingClientRect()`, `scrollWidth`, teclado virtual y foco real en 360×800, 390×844, 768×1024, 1363×936 y 1440×1000.
+- Casos SDD M01–M09: cubiertos por la suite automatizada existente en cálculo, validación, duplicados, edición, eliminación, aislamiento y confirmación; la comprobación manual de interacción visual queda pendiente por falta de navegador.
+- Alcance: no se inició FF-03.3; no se ejecutaron migraciones, no se instalaron dependencias, no se modificaron datos reales, no se hizo commit, push ni despliegue.
+
+## Rediseño Futuristic Fitness · FF-04 Mis rutinas
+
+- [x] Activar el tema Futuristic Fitness en `routines.index` sin migrar globalmente las pantallas pendientes.
+- [x] Refactorizar la cabecera de Mis rutinas, planes guardados, estados vacío/activo/inactivo y acciones de abrir, editar y eliminar.
+- [x] Reorganizar el editor semanal como superficie continua mobile-first con selector de siete días en columnas iguales, marca de Hoy, descanso explícito y grupo muscular.
+- [x] Conservar el detalle de rutina, navegación por días, miniaturas, ampliación de imágenes, instrucciones, músculos trabajados y crédito RepDB.
+- [x] Reemplazar `wire:confirm` del borrado visible por `requestDeleteRoutine` y el modal global de confirmación existente.
+- [x] Rediseñar el catálogo priorizando búsqueda, zona corporal, músculo, nivel, equipo, categoría, objetivo, equipo adicional, limpiar filtros y estado vacío.
+- [x] Reutilizar las guías anatómicas y las rutas privadas de imágenes; mantener alternativa textual cuando falta una miniatura.
+- [x] Mostrar y editar la configuración real de cada ejercicio: series, repeticiones, máximo de repeticiones y descanso en segundos, conservando el estado `routineDays` y el guardado existente.
+- [x] Aplicar Manrope, superficies oscuras, lavanda para selección/foco y lima únicamente para guardar o crear la acción principal.
+- [x] Añadir estados Livewire de guardado, focus-visible, controles táctiles mínimos, transiciones breves, `prefers-reduced-motion` y barra de acciones segura sobre la navegación inferior.
+
+### Verificación FF-04
+
+- Archivos afectados: `resources/views/livewire/weekly-routines.blade.php`, `resources/css/app.css`, `resources/views/layouts/dominicanfit.blade.php`, `resources/views/components/layouts/dominicanfit.blade.php`, `tests/Feature/WeeklyRoutinesTest.php` y `TASKS.md`.
+- Pruebas focalizadas: `php artisan test --compact tests/Feature/WeeklyRoutinesTest.php tests/Feature/DominicanFitFeatureTest.php` — 29 pruebas, 122 aserciones, correctas.
+- La prueba de catálogo se actualizó para verificar los filtros ahora visibles exigidos por FF-04; no se cambió la lógica de consulta ni el contrato Livewire.
+- Suite completa: `php artisan test --compact` — 87 pruebas, 312 aserciones, correctas.
+- Formato: `vendor/bin/pint --dirty --format agent` correcto.
+- Build: `npm.cmd run build` correcto con Vite 6.1.1; permanecen advertencias preexistentes de Manrope no resuelta en rutas absolutas y chunk JS vacío.
+- Integridad: `git diff --check` correcto.
+- Validación visual pendiente: el navegador IAB no está disponible; quedan capturas, `getComputedStyle()`, `getBoundingClientRect()`, `scrollWidth`, texto ampliado, teclado y dispositivo físico en 360×800, 390×844, 768×1024 y 1363×936.
+- Casos R04–R09: la cobertura automatizada existente conserva fechas, estados, orden, copia, conflicto, filtros, aislamiento, permisos y ciclo de dieta; la inspección visual manual queda pendiente por falta de navegador.
+- Alcance: no se inició FF-05; no se ejecutaron migraciones, no se instalaron dependencias, no se modificaron datos reales, no se hizo commit, push ni despliegue.
+
+### Corrección posterior FF-04 · navegación del detalle de rutinas
+
+- [x] Corregir el 422 de Livewire al seleccionar días de rutinas con `day_number` heredados fuera del rango semanal `1..7`.
+- [x] Separar la etiqueta de calendario de la posición semanal: normalizar valores heredados como `8` y `15` a su día semanal mediante ciclo de siete días.
+- [x] Añadir regresión para valores heredados como `8` y `15`; la navegación vuelve a trabajar exclusivamente con posiciones `1..7`.
+- Verificación: `php artisan test --compact tests/Feature/WeeklyRoutinesTest.php` — 16 pruebas, 68 aserciones, correctas; Pint y `git diff --check` correctos.
+- [x] Separar el día calendario seleccionado del día semanal consultado para que la indicación visual se desplace en fechas como `8`, `15`, `22` y `29`, mientras se muestra la sesión semanal correspondiente.
+- Verificación adicional: `php -d opcache.enable_cli=0 artisan test --compact tests/Feature/WeeklyRoutinesTest.php` — 16 pruebas, 69 aserciones, correctas.
+- [x] Reubicar el cierre de los visores de imágenes ampliadas a la esquina superior derecha, con área táctil mínima y prioridad visual sobre la imagen.
+- [x] Fijar también `top` y `right` con área segura inline para evitar que una hoja CSS desactualizada vuelva a dejar el botón en el lateral.
+
+## Rediseño Futuristic Fitness · FF-05 Mi dieta
+
+- [x] Auditar el módulo D1 instalado: ruta `diets.index`, componente `Diets`, `DietCatalog`, `DietPlanner`, `SaveDiet`, `UserDiet`, catálogo local y pruebas existentes.
+- [x] Activar el tema Futuristic Fitness únicamente en `diets.index`, conservando la navegación y los layouts compartidos sin migración global.
+- [x] Refactorizar la selección de objetivo, el vínculo con Mis rutinas, los estados sin programa, programado, vigente y finalizado, y la acción principal de guardado.
+- [x] Rediseñar la consulta diaria con Día 1–Día 7, marca textual de Hoy, selección lavanda, acción Volver a hoy y actualización del estado civil local al interactuar.
+- [x] Presentar desayuno, almuerzo, merienda opcional y cena como lista legible, manteniendo nombres, porciones, alternativas, guía, aviso y consejo del catálogo dominicano.
+- [x] Reutilizar el modal global para revisar el cambio de objetivo y conservar el plan vigente hasta guardar el reemplazo.
+- [x] Aplicar controles táctiles, foco visible, estados de carga, movimiento reducido y espacio inferior compatible con la navegación fija.
+
+### Verificación FF-05
+
+- Archivos afectados: `app/Livewire/Diets.php`, `resources/views/livewire/diets.blade.php`, `resources/views/livewire/confirmationmodal.blade.php`, ambos layouts de DominicanFit, `resources/css/app.css`, `tests/Feature/DietTest.php` y `TASKS.md`.
+- Auditoría previa: D1 está instalado en `docs/dominicanfit/dietas/SDD-D1-Dietas.md`; `SDD-D1-Dietas.md` no existe en el subdirectorio Futuristic Fitness solicitado, por lo que se utilizó su ubicación real.
+- Pruebas focalizadas: `php -d opcache.enable_cli=0 artisan test --compact tests/Feature/DietTest.php` — 12 pruebas, 36 aserciones, correctas.
+- Formato PHP: `vendor/bin/pint --dirty --format agent` correcto.
+- Suite completa: `php -d opcache.enable_cli=0 artisan test --compact` — 90 pruebas, 326 aserciones, correctas.
+- Build: `npm.cmd run build` correcto con Vite 6.1.1; permanecen las advertencias preexistentes de Manrope no resuelta en rutas absolutas y chunk JS vacío.
+- Integridad: `git diff --check` correcto; vistas compiladas limpiadas.
+- Validación visual: pendiente de navegador IAB; deben comprobarse 360×800, 390×844, 768×1024, 1363×936 y 1440×1000, mediciones de controles, colores calculados y desbordamiento horizontal.
+- Alcance: no se inició FF-06; no se ejecutaron migraciones, no se instalaron dependencias, no se hizo commit, push ni despliegue.
+
+## Recuperación funcional Futuristic Fitness · FF-04.1 Mis rutinas
+
+- [x] Respaldar fuera del repositorio los archivos objetivo y los documentos FF-04 no rastreados antes de editar. Copia recuperable: `C:\Users\18297\AppData\Local\Temp\dominicanfit-ff041-backup-20261212`.
+- [x] Recuperar controles subir/bajar mediante el método Livewire `move()`, con botones táctiles, estados deshabilitados, teclado y `wire:key` estable por ejercicio.
+- [x] Recuperar navegación anterior/siguiente junto al selector semanal, reutilizando `selectDay()` y confirmación de cambios pendientes.
+- [x] Recuperar chips de músculo y dificultad usando el mismo estado `filters` que los demás filtros del catálogo.
+- [x] Extender el lightbox existente a guías musculares, músculo seleccionado, miniaturas y variantes del catálogo y del detalle, incluyendo teclado, Escape y retorno de foco.
+- [x] Recuperar foco automático, Escape y retorno de foco del modal para nombrar rutinas; conservar el modal global de confirmación para eliminar.
+- [x] Añadir regresiones para reordenamiento/persistencia, navegación con borrador, chips, lightbox y modal.
+- [x] Crear `docs/dominicanfit/rutinas/FUNCTIONAL-INVENTORY.md` como inventario de referencia para futuras refactorizaciones.
+
+### Verificación FF-04.1
+
+- Pruebas focalizadas: `php artisan test --compact tests/Feature/WeeklyRoutinesTest.php` — 22 pruebas, 95 aserciones, correctas.
+- Formato PHP: `vendor/bin/pint --dirty --format agent` correcto.
+- Suite completa: `php artisan test --compact` — 96 pruebas, 352 aserciones, correctas. La primera ejecución aislada encontró bloqueos transitorios de archivos compilados en Windows; la repetición pasó completa.
+- Build: `npm.cmd run build` correcto con Vite 6.1.1; permanecen las advertencias conocidas de Manrope no resuelta en rutas absolutas y chunk JS vacío.
+- Integridad: `git diff --check` correcto; respaldo externo conservado.
+- Validación visual pendiente: no hay navegador IAB disponible; no se declaran verificadas las resoluciones 360×800, 390×844, 768×1024, 1363×936 y 1440×1000, ni el foco real, teclado virtual, desbordamiento o safe area.
+- Alcance: no se ejecutaron migraciones, no se modificaron datos reales, no se hizo commit, push ni despliegue, y no se inició FF-05.

@@ -9,7 +9,7 @@
     @livewireStyles
     @fluxAppearance
 </head>
-<body @if (request()->routeIs('progreso', 'dashboard')) data-df-theme="futuristic" @endif class="min-h-screen bg-df-background font-df text-df-ink antialiased">
+<body @if (request()->routeIs('progreso', 'dashboard', 'settings.profile', 'routines.index', 'diets.index')) data-df-theme="futuristic" @endif class="min-h-screen bg-df-background font-df text-df-ink antialiased">
     <header class="sticky top-0 z-30 h-20 border-b border-df-border bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div class="df-contenido flex h-full items-center justify-between gap-4">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-2 font-extrabold tracking-tight" wire:navigate>

@@ -11,7 +11,7 @@ test('profile page is displayed', function () {
 
     $this->get('/settings/profile')
         ->assertOk()
-        ->assertSee('Datos físicos')
+        ->assertSee('Mi ficha corporal')
         ->assertSee('Clave de acceso')
         ->assertDontSee('Platform');
 });
@@ -64,6 +64,29 @@ test('profile information and physical data can be updated together', function (
         ->and($user->profile->display_name)->toBe('Test Fitness')
         ->and($user->profile->weight_unit)->toBe('lb')
         ->and((float) $user->profile->height_cm)->toBe(177.8);
+});
+
+test('height unit changes preserve the canonical height before saving the body card', function () {
+    $user = User::factory()->create();
+    $user->profile()->create([
+        'display_name' => $user->name,
+        'weight_unit' => 'kg',
+        'height_cm' => 175,
+    ]);
+
+    $this->actingAs($user);
+
+    $response = Volt::test('settings.profile')
+        ->set('heightUnit', 'cm');
+
+    $response->assertSet('heightCm', '175.00')
+        ->set('heightUnit', 'ft')
+        ->set('heightUnit', 'cm')
+        ->call('updateProfileInformation');
+
+    $response->assertHasNoErrors();
+    expect((float) $user->refresh()->profile->height_cm)->toBe(175.0)
+        ->and($user->profile->weight_unit)->toBe('kg');
 });
 
 test('password can be updated from the profile page', function () {

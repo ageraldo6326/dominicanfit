@@ -4,17 +4,30 @@
             <div>
                 <p class="text-sm font-bold uppercase tracking-[0.18em] text-df-action">Hoy</p>
                 <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Hola, {{ $displayName }}</h1>
-                <p class="mt-2 text-sm text-df-muted">{{ $today->locale('es')->isoFormat('dddd, D [de] MMMM') }}</p>
+                <p class="mt-2 text-sm text-df-muted">{{ Illuminate\Support\Str::ucfirst($today->locale('es')->isoFormat('dddd, D [de] MMMM')) }}</p>
             </div>
             <span class="hidden rounded-full border border-df-border px-3 py-1 text-xs font-bold text-df-muted sm:inline-flex">Zona horaria local</span>
         </header>
 
-        @if (! $routine)
+        @if (! $routine && ! $usesWeeklyAssignments)
             <section class="rounded-[28px] border border-df-border bg-white p-6 shadow-df-panel sm:p-8">
                 <p class="text-sm font-bold text-df-action">Tu siguiente paso</p>
-                <h2 class="mt-2 text-2xl font-extrabold">No tienes una rutina activa</h2>
+                <h2 class="mt-2 text-2xl font-extrabold">Todavía no tienes un plan</h2>
                 <p class="mt-2 max-w-xl text-df-muted">Crea o consulta una rutina para organizar tus entrenamientos y ver aquí el día que corresponde.</p>
-                <a href="{{ route('routines.index') }}" wire:navigate class="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-df-action px-5 py-3 font-extrabold text-df-on-action">Configurar rutina</a>
+                <a href="{{ route('routines.index') }}" wire:navigate class="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-df-action px-5 py-3 font-extrabold text-df-on-action">Ver mis rutinas</a>
+            </section>
+        @elseif ($state['status'] === 'unplanned')
+            <section class="rounded-[28px] border border-df-border bg-white p-6 shadow-df-panel sm:p-8">
+                <p class="text-sm font-bold text-df-action">{{ ucfirst($dayLabel) }} sin planificar</p>
+                <h2 class="mt-2 text-2xl font-extrabold">Aún no has elegido una rutina o un descanso para hoy</h2>
+                <a href="{{ route('routines.index') }}" wire:navigate class="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl border border-df-action px-5 py-3 font-extrabold text-df-action">Ver mis rutinas</a>
+            </section>
+        @elseif ($explicitRest)
+            <section class="rounded-[28px] border border-df-border bg-white p-6 shadow-df-panel sm:p-8">
+                <p class="text-sm font-bold text-df-action">{{ ucfirst($dayLabel) }}</p>
+                <h2 class="mt-2 text-2xl font-extrabold">Hoy toca descanso</h2>
+                <p class="mt-2 text-df-muted">Marcaste el {{ strtolower($dayLabel) }} como día de descanso.</p>
+                <a href="{{ route('routines.index') }}" wire:navigate class="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl border border-df-action px-5 py-3 font-extrabold text-df-action">Ver plan semanal</a>
             </section>
         @elseif (! $state)
             <section class="rounded-[28px] border border-df-border bg-white p-6 shadow-df-panel sm:p-8">
@@ -37,18 +50,25 @@
                 <p class="mt-2 text-df-muted">Conservamos tu historial para que puedas revisarlo desde rutinas.</p>
                 <a href="{{ route('routines.index') }}" wire:navigate class="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-df-action px-5 py-3 font-extrabold text-df-on-action">Ver rutina</a>
             </section>
-        @elseif (! $day)
+        @elseif ($state['status'] === 'inconsistent' || ! $day)
             <section class="rounded-[28px] border border-df-border bg-white p-6 shadow-df-panel sm:p-8">
-                <p class="text-sm font-bold text-df-action">Día {{ $state['day'] }} de 7</p>
-                <h2 class="mt-2 text-2xl font-extrabold">Este día aún no está configurado</h2>
-                <p class="mt-2 text-df-muted">No hay datos de entrenamiento para la fecha actual. Puedes revisar y completar la rutina.</p>
+                <p class="text-sm font-bold text-df-action">{{ ucfirst($dayLabel) }}</p>
+                <h2 class="mt-2 text-2xl font-extrabold">No pudimos cargar la sesión de hoy</h2>
+                <p class="mt-2 text-df-muted">Revisa tu plan semanal para confirmar la asignación de este día.</p>
                 <a href="{{ route('routines.index') }}" wire:navigate class="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl border border-df-action px-5 py-3 font-extrabold text-df-action">Ver rutina</a>
+            </section>
+        @elseif (! $day->is_rest && $day->exercises->isEmpty())
+            <section class="rounded-[28px] border border-df-border bg-white p-6 shadow-df-panel sm:p-8">
+                <p class="text-sm font-bold text-df-action">{{ ucfirst($dayLabel) }}</p>
+                <h2 class="mt-2 text-2xl font-extrabold">Rutina sin ejercicios</h2>
+                <p class="mt-2 text-df-muted">La rutina del {{ strtolower($dayLabel) }} todavía no tiene ejercicios.</p>
+                <a href="{{ route('routines.index') }}" wire:navigate class="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl border border-df-action px-5 py-3 font-extrabold text-df-action">Ver mis rutinas</a>
             </section>
         @elseif ($day->is_rest)
             <section class="rounded-[28px] border border-df-border bg-white p-6 shadow-df-panel sm:p-8">
-                <p class="text-sm font-bold text-df-action">Día {{ $state['day'] }} de 7</p>
+                <p class="text-sm font-bold text-df-action">{{ ucfirst($dayLabel) }}</p>
                 <h2 class="mt-2 text-2xl font-extrabold">Hoy toca descanso</h2>
-                <p class="mt-2 text-df-muted">Tu rutina no tiene ejercicios asignados para hoy. El descanso también forma parte del plan.</p>
+                <p class="mt-2 text-df-muted">Marcaste el {{ strtolower($dayLabel) }} como día de descanso.</p>
                 <a href="{{ route('routines.index') }}" wire:navigate class="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl border border-df-action px-5 py-3 font-extrabold text-df-action">Ver rutina</a>
             </section>
         @else
@@ -74,7 +94,7 @@
                         <div>
                             <div class="flex flex-wrap items-center justify-between gap-3">
                                 <p class="text-sm font-bold text-df-action">{{ $routine->name }}</p>
-                                <span class="rounded-full bg-df-lavender px-3 py-1 text-xs font-extrabold text-df-action">Día {{ $state['day'] }} de 7</span>
+                                <span class="rounded-full bg-df-lavender px-3 py-1 text-xs font-extrabold text-df-action">{{ ucfirst($dayLabel) }}</span>
                             </div>
                             <h2 class="mt-4 text-3xl font-extrabold tracking-tight">{{ $day?->muscles ? implode(' y ', $day->muscles) : 'Entrenamiento de hoy' }}</h2>
                             <p class="mt-2 text-sm text-df-muted">{{ $day?->exercises?->count() ?? 0 }} ejercicios asignados</p>

@@ -83,6 +83,37 @@ it('persists the selected snapshot and does not create a second current diet on 
     $this->assertDatabaseHas('user_diets', ['user_id' => $user->id, 'goal_code' => 'maintenance', 'current_slot' => 1]);
 });
 
+it('uses confirmation before previewing a replacement goal and keeps the current plan until save', function () {
+    $user = User::factory()->create();
+    createRoutineForDiet($user);
+
+    $component = Livewire::actingAs($user)->test(Diets::class)
+        ->set('goalCode', 'fat_loss')
+        ->call('save')
+        ->call('chooseGoal', 'muscle_gain')
+        ->assertSet('goalCode', 'fat_loss')
+        ->assertSet('pendingGoalCode', 'muscle_gain');
+
+    $component->call('handleConfirmation', 'diet-goal-change')
+        ->assertSet('goalCode', 'muscle_gain')
+        ->assertSet('pendingGoalCode', null);
+
+    expect($user->diets()->where('current_slot', 1)->firstOrFail()->goal_code)->toBe('fat_loss');
+});
+
+it('changes only the queried day and keeps the real current day', function () {
+    $user = User::factory()->create();
+    createRoutineForDiet($user);
+    $this->travelTo(CarbonImmutable::parse('2026-12-11 12:00:00', 'America/Santo_Domingo'));
+
+    Livewire::actingAs($user)->test(Diets::class)
+        ->set('goalCode', 'fat_loss')
+        ->call('save')
+        ->call('selectDay', 6)
+        ->assertSet('selectedDay', 6)
+        ->assertSet('currentDay', 3);
+});
+
 it('does not expose another users diet', function () {
     $owner = User::factory()->create();
     createRoutineForDiet($owner);

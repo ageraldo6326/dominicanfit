@@ -58,6 +58,8 @@ class WeeklyRoutines extends Component
 
     public int $viewingDay = 1;
 
+    public int $viewingCalendarDay = 1;
+
     public ?int $pendingDay = null;
 
     public string $pendingAction = '';
@@ -147,6 +149,7 @@ class WeeklyRoutines extends Component
         $this->dirty = false;
         $this->viewingRoutineId = null;
         $this->viewingDay = 1;
+        $this->viewingCalendarDay = 1;
         $this->showNameModal = false;
     }
 
@@ -160,6 +163,7 @@ class WeeklyRoutines extends Component
         $this->isActive = $routine->is_active;
         $this->viewingRoutineId = $routine->id;
         $this->viewingDay = 1;
+        $this->viewingCalendarDay = 1;
         $this->showNameModal = false;
         $this->resetValidation();
     }
@@ -180,17 +184,35 @@ class WeeklyRoutines extends Component
         $this->dirty = true;
         $this->viewingRoutineId = null;
         $this->viewingDay = 1;
+        $this->viewingCalendarDay = 1;
         $this->showNameModal = false;
     }
 
     public function requestSelectDay(int $day): void
     {
+        if ($this->dirty && $day !== $this->selectedDay) {
+            $this->pendingDay = $day;
+            $this->pendingAction = 'day';
+            $this->askToDiscard('Cambiar de día', 'Se perderán los cambios sin guardar de este día.');
+
+            return;
+        }
+
         $this->selectDay($day);
     }
 
     public function selectDay(int $day, bool $discard = false): void
     {
         abort_unless($day >= 1 && $day <= $this->routineDayCount(), 422);
+
+        if (! $discard && $this->dirty && $day !== $this->selectedDay) {
+            $this->pendingDay = $day;
+            $this->pendingAction = 'day';
+            $this->askToDiscard('Cambiar de día', 'Se perderán los cambios sin guardar de este día.');
+
+            return;
+        }
+
         $this->selectedDay = $day;
         $this->syncMusclesText();
         $this->detail = null;
@@ -281,6 +303,8 @@ class WeeklyRoutines extends Component
 
     public function save(SaveRoutine $action): void
     {
+        $namingModalWasOpen = $this->showNameModal;
+
         if ($this->mode === 'new' && trim($this->name) === '') {
             $this->showNameModal = true;
 
@@ -298,6 +322,10 @@ class WeeklyRoutines extends Component
         ]);
         $this->loadRoutine($routine);
         session()->flash('df_routine_saved', 'Rutina guardada.');
+
+        if ($namingModalWasOpen) {
+            $this->dispatch('routine-name-saved');
+        }
     }
 
     public function viewRoutine(int $routineId): void
@@ -313,6 +341,21 @@ class WeeklyRoutines extends Component
 
     public function selectViewingDay(int $day): void
     {
+        if ($day > $this->routineDayCount() && $this->viewingRoutineId !== null) {
+            $maxCalendarDay = (int) $this->mine()
+                ->findOrFail($this->viewingRoutineId)
+                ->days()
+                ->max('day_number');
+
+            abort_unless($day <= $maxCalendarDay, 422);
+        }
+
+        $this->viewingCalendarDay = $day;
+
+        if ($day > $this->routineDayCount()) {
+            $day = (($day - 1) % $this->routineDayCount()) + 1;
+        }
+
         abort_unless($day >= 1 && $day <= $this->routineDayCount(), 422);
         $this->viewingDay = $day;
     }

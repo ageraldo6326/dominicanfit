@@ -53,6 +53,7 @@ button,
     --color-df-increase: #b85c2b;
     --color-df-border: #e7e8f0;
     --color-df-background: #f6f7fb;
+    --color-df-surface: #ffffff;
     --color-df-lavender: #eae5ff;
     --color-df-on-action: #0a0f1b;
     --radius-df-panel: 22px;
@@ -124,8 +125,12 @@ button,
         --color-df-increase: #ff9e8c;
         --color-df-border: #39435a;
         --color-df-background: #0a0f1b;
+        --color-df-surface: #151c2b;
         --color-df-lavender: #b399ff;
         --color-df-on-action: #0a0f1b;
+        --color-accent: var(--color-df-action);
+        --color-accent-content: var(--color-df-action);
+        --color-accent-foreground: var(--color-df-on-action);
         color-scheme: dark;
         color: var(--color-df-ink);
         background-color: #0a0f1b;
@@ -136,12 +141,204 @@ button,
     }
 
     [data-df-theme="futuristic"] .bg-df-lavender {
-        background-color: #2c2348;
+        background-color: color-mix(in srgb, var(--color-df-lavender) 18%, var(--color-df-background));
     }
 
     [data-df-theme="futuristic"] .text-white.bg-df-action,
     [data-df-theme="futuristic"] .bg-df-action.text-white {
         color: var(--color-df-on-action);
+    }
+
+    [data-df-editor-theme="futuristic"] {
+        --color-df-ink: #f8faff;
+        --color-df-muted: #acb4c8;
+        --color-df-action: #cefa1a;
+        --color-df-action-hover: #ddff58;
+        --color-df-gym: #b399ff;
+        --color-df-weight: #acb4c8;
+        --color-df-decrease: #cefa1a;
+        --color-df-increase: #ff9e8c;
+        --color-df-border: #39435a;
+        --color-df-background: #0a0f1b;
+        --color-df-surface: #151c2b;
+        --color-df-lavender: #b399ff;
+        --color-df-on-action: #0a0f1b;
+        --color-accent: var(--color-df-action);
+        --color-accent-content: var(--color-df-action);
+        --color-accent-foreground: var(--color-df-on-action);
+        color-scheme: dark;
+        color: var(--color-df-ink);
+        background-color: var(--color-df-background);
+    }
+
+    [data-df-theme="futuristic"] .df-measurement-modal,
+    [data-df-editor-theme="futuristic"].df-measurement-modal {
+        background-color: var(--color-df-surface);
+        border: 1px solid var(--color-df-border);
+        color: var(--color-df-ink);
+    }
+
+    [data-df-theme="futuristic"] .df-routines-page input,
+    [data-df-theme="futuristic"] .df-routines-page select {
+        color-scheme: dark;
+    }
+
+    [data-df-theme="futuristic"] .df-routines-page input:focus-visible,
+    [data-df-theme="futuristic"] .df-routines-page select:focus-visible {
+        outline: 3px solid var(--color-df-lavender);
+        outline-offset: 2px;
+    }
+
+    [data-df-theme="futuristic"] .df-routines-page button,
+    [data-df-theme="futuristic"] .df-routines-page input,
+    [data-df-theme="futuristic"] .df-routines-page select {
+        transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+    }
+
+    [data-df-theme="futuristic"] .df-routines-page button:active {
+        transform: scale(.98);
+    }
+
+    [data-df-theme="futuristic"] .df-diet-page {
+        color: var(--color-df-ink);
+    }
+
+    [data-df-theme="futuristic"] .df-diet-section,
+    [data-df-theme="futuristic"] .df-diet-program {
+        border: 1px solid var(--color-df-border);
+        border-radius: 1.375rem;
+        background: var(--color-df-surface);
+        padding: clamp(1rem, 4vw, 1.75rem);
+    }
+
+    [data-df-theme="futuristic"] .df-diet-alert {
+        border-radius: 1rem;
+        padding: .875rem 1rem;
+        font-size: .875rem;
+        line-height: 1.5;
+    }
+
+    [data-df-theme="futuristic"] .df-diet-control:focus-visible,
+    [data-df-theme="futuristic"] .df-diet-day:focus-visible,
+    [data-df-theme="futuristic"] .df-diet-goal-option:focus-visible,
+    [data-df-theme="futuristic"] .df-diet-secondary-action:focus-visible,
+    [data-df-theme="futuristic"] .df-diet-primary:focus-visible,
+    [data-df-theme="futuristic"] .df-diet-disclosure summary:focus-visible {
+        outline: 3px solid var(--color-df-lavender);
+        outline-offset: 3px;
+    }
+
+    [data-df-theme="futuristic"] .df-diet-goal-option,
+    [data-df-theme="futuristic"] .df-diet-day,
+    [data-df-theme="futuristic"] .df-diet-secondary-action,
+    [data-df-theme="futuristic"] .df-diet-primary,
+    [data-df-theme="futuristic"] .df-diet-disclosure summary {
+        transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    [data-df-theme="futuristic"] .df-diet-primary {
+        box-shadow: 0 10px 24px color-mix(in srgb, var(--color-df-action) 14%, transparent);
+    }
+
+    [data-df-theme="futuristic"] .df-diet-primary:active,
+    [data-df-theme="futuristic"] .df-diet-goal-option:active,
+    [data-df-theme="futuristic"] .df-diet-day:active {
+        transform: scale(.985);
+    }
+
+    [data-df-theme="futuristic"] .df-diet-disclosure summary::marker {
+        color: var(--color-df-lavender);
+    }
+
+    @media (max-width: 380px) {
+        [data-df-theme="futuristic"] .df-diet-page {
+            padding-inline: 1rem;
+        }
+
+        [data-df-theme="futuristic"] .df-diet-section,
+        [data-df-theme="futuristic"] .df-diet-program {
+            border-radius: 1.125rem;
+            padding: 1rem;
+        }
+
+        [data-df-theme="futuristic"] .df-diet-day {
+            padding-inline: .25rem;
+        }
+    }
+
+    [data-df-theme="futuristic"] .df-measurement-editor input,
+    [data-df-theme="futuristic"] .df-measurement-editor select,
+    [data-df-editor-theme="futuristic"] .df-measurement-editor input,
+    [data-df-editor-theme="futuristic"] .df-measurement-editor select {
+        color-scheme: dark;
+    }
+
+    [data-df-theme="futuristic"] .df-measurement-editor input::placeholder,
+    [data-df-editor-theme="futuristic"] .df-measurement-editor input::placeholder {
+        color: var(--color-df-muted);
+        opacity: .72;
+    }
+
+    [data-df-theme="futuristic"] .df-measurement-primary-field:focus-within,
+    [data-df-editor-theme="futuristic"] .df-measurement-primary-field:focus-within {
+        border-color: var(--color-df-lavender);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-df-lavender) 25%, transparent);
+    }
+
+    [data-df-theme="futuristic"] .df-measurement-choice,
+    [data-df-theme="futuristic"] .df-measurement-close,
+    [data-df-theme="futuristic"] .df-measurement-cancel,
+    [data-df-theme="futuristic"] .df-measurement-editor summary,
+    [data-df-editor-theme="futuristic"] .df-measurement-choice,
+    [data-df-editor-theme="futuristic"] .df-measurement-close,
+    [data-df-editor-theme="futuristic"] .df-measurement-cancel,
+    [data-df-editor-theme="futuristic"] .df-measurement-editor summary {
+        transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    [data-df-theme="futuristic"] .df-measurement-choice:hover,
+    [data-df-theme="futuristic"] .df-measurement-close:hover,
+    [data-df-theme="futuristic"] .df-measurement-cancel:hover,
+    [data-df-editor-theme="futuristic"] .df-measurement-choice:hover,
+    [data-df-editor-theme="futuristic"] .df-measurement-close:hover,
+    [data-df-editor-theme="futuristic"] .df-measurement-cancel:hover {
+        border-color: var(--color-df-lavender);
+        color: var(--color-df-lavender);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-df-theme="futuristic"] .df-diet-page button,
+        [data-df-theme="futuristic"] .df-diet-page input,
+        [data-df-theme="futuristic"] .df-diet-page summary {
+            transition: none;
+        }
+
+        [data-df-theme="futuristic"] .df-diet-primary:active,
+        [data-df-theme="futuristic"] .df-diet-goal-option:active,
+        [data-df-theme="futuristic"] .df-diet-day:active {
+            transform: none;
+        }
+
+        [data-df-theme="futuristic"] .df-routines-page button,
+        [data-df-theme="futuristic"] .df-routines-page input,
+        [data-df-theme="futuristic"] .df-routines-page select {
+            transition: none;
+        }
+
+        [data-df-theme="futuristic"] .df-routines-page button:active {
+            transform: none;
+        }
+
+        [data-df-theme="futuristic"] .df-measurement-choice,
+        [data-df-theme="futuristic"] .df-measurement-close,
+        [data-df-theme="futuristic"] .df-measurement-cancel,
+        [data-df-theme="futuristic"] .df-measurement-editor summary,
+        [data-df-editor-theme="futuristic"] .df-measurement-choice,
+        [data-df-editor-theme="futuristic"] .df-measurement-close,
+        [data-df-editor-theme="futuristic"] .df-measurement-cancel,
+        [data-df-editor-theme="futuristic"] .df-measurement-editor summary {
+            transition: none;
+        }
     }
 
     [data-df-theme="futuristic"] .df-indicador {

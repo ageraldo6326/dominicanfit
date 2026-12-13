@@ -228,14 +228,100 @@ new class extends Component
 }; ?>
 
 <div x-data="{ returnFocus: null }" x-on:measurement-opened.window="returnFocus = document.activeElement" x-on:measurement-closed.window="$nextTick(() => returnFocus?.focus())">
-    <flux:modal name="measurement-editor" wire:model="open" focusable wire:close="close" scroll="body" class="w-full max-w-[528px] rounded-t-[22px] p-6 sm:rounded-[22px]">
-                <div class="flex items-start justify-between"><div><p class="text-sm font-bold text-df-action">{{ $editingId ? 'Editar evaluación' : 'Nueva evaluación' }}</p><h2 id="measurement-title" class="mt-1 text-2xl font-extrabold">Composición corporal</h2></div><button type="button" wire:click="close" class="rounded-full p-2 text-2xl text-df-muted" aria-label="Cerrar">×</button></div>
-                <form wire:submit="save" class="mt-6 grid max-h-[calc(100dvh-9rem)] gap-5 overflow-y-auto pr-1">
-                    <div><label for="measurement-date" class="text-sm font-bold">Fecha</label><input id="measurement-date" type="date" wire:model.live="measuredOn" class="mt-2 w-full rounded-xl border-df-border bg-df-background px-4 py-3">@error('measuredOn')<p role="alert" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
-                    <fieldset><legend class="text-sm font-bold">Método</legend><div class="mt-2 grid grid-cols-2 gap-3"><button type="button" wire:click="$set('method', 'gym')" class="rounded-xl border-2 px-3 py-3 text-sm font-bold {{ $method === 'gym' ? 'border-df-action bg-df-lavender text-df-action' : 'border-df-border' }}">Máquina</button><button type="button" wire:click="$set('method', 'weight')" class="rounded-xl border-2 px-3 py-3 text-sm font-bold {{ $method === 'weight' ? 'border-df-action bg-df-lavender text-df-action' : 'border-df-border' }}">Por peso</button></div></fieldset>
-                    @if ($method === 'gym')<div class="grid gap-4 sm:grid-cols-2"><div><label for="fat-percent" class="text-sm font-bold">Porcentaje de grasa</label><div class="mt-2 flex min-w-0 items-center gap-2"><input id="fat-percent" wire:model="fatPercent" inputmode="decimal" class="min-w-0 w-full rounded-xl border-df-border bg-df-background px-4 py-3" placeholder="23,4"><span class="shrink-0 text-xl font-extrabold">%</span></div>@error('fatPercent')<p role="alert" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div><div class="min-w-0"><label for="machine-weight" class="text-sm font-bold">Peso en la máquina</label><div class="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2"><input id="machine-weight" wire:model.live.debounce.400ms="weight" inputmode="decimal" class="min-w-0 w-full rounded-xl border-df-border bg-df-background px-4 py-3" placeholder="180"><select wire:model.live="weightUnit" class="w-auto max-w-full rounded-xl border-df-border bg-df-background px-3 py-3"><option value="lb">lb</option><option value="kg">kg</option></select></div>@error('weight')<p role="alert" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div></div>@else<div><label for="weight-value" class="text-sm font-bold">Peso corporal</label><div class="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2"><input id="weight-value" wire:model.live.debounce.400ms="weight" inputmode="decimal" class="min-w-0 w-full rounded-xl border-df-border bg-df-background px-4 py-3" placeholder="180"><select wire:model.live="weightUnit" class="w-auto max-w-full rounded-xl border-df-border bg-df-background px-3 py-3"><option value="lb">lb</option><option value="kg">kg</option></select></div>@error('weight')<p role="alert" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror<div class="mt-4 rounded-xl bg-df-lavender p-4"><p class="text-sm font-bold text-df-muted">Estimación orientativa</p><p class="mt-1 text-3xl font-extrabold text-df-action">{{ $preview === null ? '—' : number_format($preview, 1, '.', '') . '%' }}</p><div class="mt-4 border-t border-df-action/15 pt-3"><p class="text-xs font-extrabold uppercase tracking-wide text-df-muted">Fórmula utilizada</p><p class="mt-1 text-sm font-bold text-df-ink">Deurenberg para adultos</p><p class="mt-1 text-xs leading-5 text-df-muted">Grasa = 1.20 × IMC + 0.23 × edad − 10.8 × sexo − 5.4</p><p class="mt-1 text-xs leading-5 text-df-muted">Sexo: 1 hombre · 0 mujer</p>@if ($previewCalculation)<p class="mt-2 text-xs text-df-muted">Datos usados: IMC {{ number_format((float) ($previewCalculation['bmi'] ?? 0), 1, '.', '') }} · {{ $previewCalculation['age'] ?? '—' }} años · {{ number_format((float) ($previewCalculation['height_cm'] ?? 0), 1, '.', '') }} cm</p><p class="mt-1 text-[11px] text-df-muted">Versión: {{ $previewCalculation['formula'] ?? 'deurenberg-1991-v1' }}</p>@endif</div></div></div>@endif
-                    <button type="submit" wire:loading.attr="disabled" class="rounded-xl bg-df-action px-5 py-3 font-extrabold text-white hover:bg-df-action-hover disabled:opacity-60">{{ $editingId ? 'Guardar cambios' : 'Guardar evaluación' }}</button>
-                    @if ($editingId)<button type="button" wire:click="requestRemove" class="min-h-12 text-sm font-bold text-red-600">Eliminar evaluación</button>@endif
-                </form>
+    <flux:modal name="measurement-editor" data-df-editor-theme="futuristic" wire:model="open" focusable wire:close="close" scroll="body" class="df-measurement-modal w-full max-w-[528px] rounded-t-[22px] p-0 sm:rounded-[22px]">
+        <div class="df-measurement-editor">
+            <header class="flex items-start justify-between gap-4 border-b border-df-border px-5 py-5 sm:px-7">
+                <div class="min-w-0">
+                    <p class="text-sm font-extrabold text-df-action">{{ $editingId ? 'Editar evaluación' : 'Nueva evaluación' }}</p>
+                    <h2 id="measurement-title" class="mt-1 text-2xl font-extrabold tracking-tight">Composición corporal</h2>
+                    <p class="mt-1 text-sm text-df-muted">Registra una lectura y conserva su unidad original.</p>
+                </div>
+                <button type="button" wire:click="close" class="df-measurement-close min-h-12 min-w-12 rounded-full text-2xl leading-none text-df-muted" aria-label="Cerrar evaluación">×</button>
+            </header>
+
+            <form wire:submit="save" class="df-measurement-form grid max-h-[calc(100dvh-9rem)] gap-6 overflow-y-auto px-5 py-5 pb-7 sm:px-7">
+                <div class="grid gap-2">
+                    <label for="measurement-date" class="text-sm font-extrabold">Fecha de evaluación</label>
+                    <input id="measurement-date" type="date" wire:model.live="measuredOn" autocomplete="off" class="df-measurement-control w-full rounded-xl border border-df-border bg-df-background px-4 py-3 text-base" @error('measuredOn') aria-describedby="measurement-date-error" @enderror>
+                    @error('measuredOn')<p id="measurement-date-error" role="alert" class="text-sm font-bold text-red-400">{{ $message }}</p>@enderror
+                </div>
+
+                <fieldset class="grid gap-2">
+                    <legend class="text-sm font-extrabold">Método de medición</legend>
+                    <div class="grid grid-cols-2 gap-3" role="group" aria-label="Método de medición">
+                        <button type="button" wire:click="$set('method', 'gym')" aria-pressed="{{ $method === 'gym' ? 'true' : 'false' }}" class="df-measurement-choice min-h-12 rounded-xl border-2 px-3 py-3 text-sm font-extrabold {{ $method === 'gym' ? 'is-selected border-df-lavender bg-df-lavender/15 text-df-lavender' : 'border-df-border text-df-muted' }}">Máquina</button>
+                        <button type="button" wire:click="$set('method', 'weight')" aria-pressed="{{ $method === 'weight' ? 'true' : 'false' }}" class="df-measurement-choice min-h-12 rounded-xl border-2 px-3 py-3 text-sm font-extrabold {{ $method === 'weight' ? 'is-selected border-df-lavender bg-df-lavender/15 text-df-lavender' : 'border-df-border text-df-muted' }}">Por peso</button>
+                    </div>
+                </fieldset>
+
+                @if ($method === 'gym')
+                    <section class="grid gap-5" aria-labelledby="machine-data-title">
+                        <div>
+                            <p id="machine-data-title" class="text-sm font-extrabold text-df-muted">Lectura de máquina</p>
+                            <p class="mt-1 text-sm text-df-muted">Escribe el porcentaje que indicó la máquina.</p>
+                        </div>
+                        <div class="grid gap-2">
+                            <label for="fat-percent" class="text-sm font-extrabold">Grasa corporal</label>
+                            <div class="df-measurement-primary-field flex min-w-0 items-center gap-2 rounded-2xl border-2 border-df-border bg-df-background px-4 py-3">
+                                <input id="fat-percent" wire:model="fatPercent" inputmode="decimal" autocomplete="off" class="min-w-0 flex-1 bg-transparent text-4xl font-extrabold tabular-nums text-df-ink outline-none" placeholder="23,4" aria-label="Porcentaje de grasa corporal" @error('fatPercent') aria-describedby="fat-percent-error" @enderror>
+                                <span class="shrink-0 text-2xl font-extrabold text-df-muted" aria-hidden="true">%</span>
+                            </div>
+                            @error('fatPercent')<p id="fat-percent-error" role="alert" class="text-sm font-bold text-red-400">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="grid gap-2">
+                            <label for="machine-weight" class="text-sm font-extrabold">Peso en la máquina <span class="font-normal text-df-muted">(opcional)</span></label>
+                            <div class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2">
+                                <input id="machine-weight" wire:model.live.debounce.400ms="weight" inputmode="decimal" autocomplete="off" class="df-measurement-control min-w-0 w-full rounded-xl border border-df-border bg-df-background px-4 py-3 text-base" placeholder="180" @error('weight') aria-describedby="machine-weight-error" @enderror>
+                                <select wire:model.live="weightUnit" aria-label="Unidad del peso en máquina" class="df-measurement-control max-w-full rounded-xl border border-df-border bg-df-background px-3 py-3 text-base"><option value="lb">lb</option><option value="kg">kg</option></select>
+                            </div>
+                            @error('weight')<p id="machine-weight-error" role="alert" class="text-sm font-bold text-red-400">{{ $message }}</p>@enderror
+                        </div>
+                    </section>
+                @else
+                    <section class="grid gap-5" aria-labelledby="weight-data-title">
+                        <div>
+                            <p id="weight-data-title" class="text-sm font-extrabold text-df-muted">Estimación por peso</p>
+                            <p class="mt-1 text-sm text-df-muted">Usa el peso de hoy para estimar tu composición corporal.</p>
+                        </div>
+                        <div class="grid gap-2">
+                            <label for="weight-value" class="text-sm font-extrabold">Peso corporal</label>
+                            <div class="df-measurement-primary-field grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border-2 border-df-border bg-df-background px-4 py-3">
+                                <input id="weight-value" wire:model.live.debounce.400ms="weight" inputmode="decimal" autocomplete="off" class="min-w-0 w-full bg-transparent text-4xl font-extrabold tabular-nums text-df-ink outline-none" placeholder="180" aria-label="Peso corporal" @error('weight') aria-describedby="weight-value-error" @enderror>
+                                <select wire:model.live="weightUnit" aria-label="Unidad del peso corporal" class="df-measurement-unit rounded-lg border border-df-border bg-df-surface px-3 py-2 text-base font-extrabold"><option value="lb">lb</option><option value="kg">kg</option></select>
+                            </div>
+                            @error('weight')<p id="weight-value-error" role="alert" class="text-sm font-bold text-red-400">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="df-measurement-result border-t border-df-border pt-5" aria-live="polite">
+                            <p class="text-sm font-extrabold text-df-muted">Grasa corporal estimada</p>
+                            @if ($preview === null)
+                                <p class="mt-2 text-sm text-df-muted">Completa un peso válido para ver la estimación.</p>
+                            @else
+                                <p class="mt-1 text-4xl font-extrabold tabular-nums text-df-ink">{{ number_format($preview, 1, '.', '') }}<span class="text-2xl text-df-muted">%</span></p>
+                                <p class="mt-1 text-sm font-bold text-df-muted">Resultado orientativo calculado con tu ficha.</p>
+                            @endif
+                            <details class="mt-4 rounded-xl border border-df-border bg-df-background px-4 py-3">
+                                <summary class="cursor-pointer text-sm font-extrabold text-df-lavender">Ver cálculo utilizado</summary>
+                                <div class="mt-3 border-t border-df-border pt-3 text-sm leading-6 text-df-muted">
+                                    <p class="font-bold text-df-ink">Deurenberg para adultos</p>
+                                    <p>Grasa = 1.20 × IMC + 0.23 × edad − 10.8 × sexo − 5.4</p>
+                                    <p>Sexo: 1 hombre · 0 mujer</p>
+                                    @if ($previewCalculation)
+                                        <p class="mt-2">Datos usados: IMC {{ number_format((float) ($previewCalculation['bmi'] ?? 0), 1, '.', '') }} · {{ $previewCalculation['age'] ?? '—' }} años · {{ number_format((float) ($previewCalculation['height_cm'] ?? 0), 1, '.', '') }} cm</p>
+                                        <p class="text-xs">Versión: {{ $previewCalculation['formula'] ?? 'deurenberg-1991-v1' }}</p>
+                                    @endif
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+                @endif
+
+                <div class="grid gap-3 border-t border-df-border pt-5">
+                    <button type="submit" wire:loading.attr="disabled" wire:target="save" class="df-measurement-submit min-h-14 w-full rounded-xl bg-df-action px-5 py-3 font-extrabold text-df-on-action transition-colors duration-150 hover:bg-df-action-hover disabled:cursor-wait disabled:opacity-60">{{ $editingId ? 'Guardar cambios' : 'Guardar evaluación' }}</button>
+                    <span wire:loading wire:target="save" aria-live="polite" class="text-center text-sm font-bold text-df-muted">Guardando…</span>
+                    <button type="button" wire:click="close" class="df-measurement-cancel min-h-12 w-full rounded-xl border-2 border-df-border px-4 py-3 text-sm font-extrabold text-df-ink transition-colors duration-150 hover:bg-df-background">Cancelar</button>
+                    @if ($editingId)<button type="button" wire:click="requestRemove" class="min-h-12 text-sm font-extrabold text-red-400 underline decoration-red-400/50 underline-offset-4 hover:text-red-300">Eliminar evaluación</button>@endif
+                </div>
+            </form>
+        </div>
     </flux:modal>
 </div>

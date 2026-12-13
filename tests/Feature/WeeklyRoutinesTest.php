@@ -146,6 +146,59 @@ class WeeklyRoutinesTest extends TestCase
             ->assertSet('routineId', fn (?int $routineId): bool => $routineId !== null);
     }
 
+    public function test_editor_keeps_direct_day_navigation_and_reordering_controls(): void
+    {
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->call('newRoutine')
+            ->call('toggleRest')
+            ->call('add', $this->rowExercise)
+            ->assertSee('aria-label="Día anterior"', false)
+            ->assertSee('aria-label="Día siguiente"', false)
+            ->assertSee('wire:click="move(0, -1)"', false)
+            ->assertSee('wire:click="move(0, 1)"', false)
+            ->assertSee('aria-label="Subir ejercicio 1"', false)
+            ->assertSee('aria-label="Bajar ejercicio 1"', false);
+    }
+
+    public function test_pending_day_selection_requires_confirmation_before_switching(): void
+    {
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->call('newRoutine')
+            ->assertSet('dirty', true)
+            ->call('selectDay', 2)
+            ->assertSet('selectedDay', 1)
+            ->assertSet('pendingDay', 2)
+            ->call('handleConfirmation', 'routine-discard')
+            ->assertSet('selectedDay', 2)
+            ->assertSet('pendingDay', null);
+    }
+
+    public function test_reordering_preserves_each_exercise_configuration_when_saved(): void
+    {
+        $component = Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->call('newRoutine')
+            ->call('toggleRest')
+            ->call('add', $this->rowExercise)
+            ->call('add', $this->pushUpExercise)
+            ->set('routineDays.0.items.0.sets', 5)
+            ->set('routineDays.0.items.0.reps', 6)
+            ->set('routineDays.0.items.0.reps_max', 8)
+            ->set('routineDays.0.items.0.rest_seconds', 90)
+            ->set('name', 'Orden conservado')
+            ->call('move', 1, -1)
+            ->call('save');
+
+        $routine = Routine::query()->where('name', 'Orden conservado')->firstOrFail();
+        $items = $routine->days()->where('day_number', 1)->firstOrFail()->exercises()->orderBy('position')->get();
+
+        expect($component->get('dirty'))->toBe(false)
+            ->and($items->pluck('id')->all())->toBe([$this->pushUpExercise, $this->rowExercise])
+            ->and($items->get(1)->pivot->sets)->toBe(5)
+            ->and($items->get(1)->pivot->reps)->toBe(6)
+            ->and($items->get(1)->pivot->reps_max)->toBe(8)
+            ->and($items->get(1)->pivot->rest_seconds)->toBe(90);
+    }
+
     public function test_saved_routine_can_be_viewed_edited_and_deleted(): void
     {
         $routine = app(SaveRoutine::class)->handle($this->owner, $this->draft());
@@ -160,6 +213,24 @@ class WeeklyRoutinesTest extends TestCase
 
         $this->assertDatabaseMissing('routines', ['id' => $routine->id]);
         $this->assertDatabaseMissing('routine_days', ['routine_id' => $routine->id]);
+    }
+
+    public function test_viewing_tabs_use_weekly_positions_for_legacy_day_numbers(): void
+    {
+        $routine = app(SaveRoutine::class)->handle($this->owner, $this->draft());
+        $routine->days()->where('day_number', 2)->update(['day_number' => 8]);
+        $routine->days()->where('day_number', 3)->update(['day_number' => 15]);
+
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->assertSee('selectViewingDay(1)', false)
+            ->assertSee('selectViewingDay(4)', false)
+            ->assertSee('selectViewingDay(8)', false)
+            ->assertSee('selectViewingDay(15)', false)
+            ->call('selectViewingDay', 8)
+            ->assertSet('viewingDay', 1)
+            ->assertSet('viewingCalendarDay', 8)
+            ->call('selectViewingDay', 2)
+            ->assertSet('viewingDay', 2);
     }
 
     public function test_deleting_a_routine_takes_priority_over_a_stale_pending_day(): void
@@ -186,11 +257,42 @@ class WeeklyRoutinesTest extends TestCase
             ->assertDontSee('Dorsal Ancho')
             ->assertSee('Nivel')
             ->assertSee('Principiante')
-            ->assertDontSee('Todos')
-            ->assertDontSee('Equipo principal')
-            ->assertDontSee('Categoría')
-            ->assertDontSee('Objetivo')
+            ->assertSee('Todos los músculos')
+            ->assertSee('Equipo')
+            ->assertSee('Categoría')
+            ->assertSee('Objetivo')
             ->assertDontSee('Músculos del día');
+    }
+
+    public function test_catalog_keeps_fast_muscle_and_difficulty_selection_controls(): void
+    {
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->call('toggleRest')
+            ->set('filters.body_part', 'chest')
+            ->assertSee('data-filter-chip="muscle"', false)
+            ->assertSee('data-filter-chip="difficulty"', false)
+            ->assertSee('wire:click="$set(\'filters.muscle\'', false)
+            ->assertSee('wire:click="$set(\'filters.difficulty\'', false);
+    }
+
+    public function test_catalog_images_keep_lightbox_targets_after_livewire_renders(): void
+    {
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->call('toggleRest')
+            ->set('filters.body_part', 'chest')
+            ->set('filters.muscle', 'pectoralis_major')
+            ->set('detail', $this->rowExercise)
+            ->assertSee('openLightboxFromElement', false)
+            ->assertSee('x-on:keydown.enter.prevent', false);
+    }
+
+    public function test_naming_modal_keeps_keyboard_focus_contract(): void
+    {
+        Livewire::actingAs($this->owner)->test(WeeklyRoutines::class)
+            ->call('save')
+            ->assertSet('showNameModal', true)
+            ->assertSee('autofocus', false)
+            ->assertSee('x-on:keydown.escape.window', false);
     }
 
     public function test_changing_body_part_does_not_replace_the_day_group_name(): void

@@ -33,9 +33,15 @@ new #[Layout('layouts.dominicanfit')] class extends Component
 
     public string $weightUnit = 'lb';
 
+    public string $heightUnit = 'ft';
+
     public string $heightFeet = '';
 
     public string $heightInches = '';
+
+    public string $heightCm = '';
+
+    public ?string $heightCanonicalCm = null;
 
     public string $currentPassword = '';
 
@@ -66,13 +72,47 @@ new #[Layout('layouts.dominicanfit')] class extends Component
         $this->birthDate = $profile?->birth_date?->format('Y-m-d');
         $this->sex = $profile?->sex;
         $this->weightUnit = $profile?->weight_unit ?? 'lb';
+        $this->heightUnit = 'ft';
         $this->heightFeet = $profile?->height_cm ? (string) floor(((float) $profile->height_cm) / 2.54 / 12) : '';
         $this->heightInches = $profile?->height_cm ? (string) round(((float) $profile->height_cm / 2.54) - ((int) $this->heightFeet * 12)) : '';
+        $this->heightCm = $profile?->height_cm ? number_format((float) $profile->height_cm, 2, '.', '') : '';
+        $this->heightCanonicalCm = $this->heightCm !== '' ? $this->heightCm : null;
     }
 
     public function selectSex(?string $sex): void
     {
         $this->sex = $this->sex === $sex ? null : $sex;
+    }
+
+    public function updatedHeightUnit(string $unit): void
+    {
+        if ($unit === 'cm' && $this->heightCanonicalCm !== null) {
+            $this->heightCm = $this->heightCanonicalCm;
+        } elseif ($unit === 'cm' && ($this->heightFeet !== '' || $this->heightInches !== '')) {
+            $this->heightCm = number_format(app(BodyFatCalculator::class)->heightFromImperial($this->heightFeet ?: 0, $this->heightInches ?: 0), 2, '.', '');
+        }
+
+        if ($unit === 'ft' && $this->heightCm !== '') {
+            $this->heightCanonicalCm = $this->heightCm;
+            $totalInches = (float) $this->heightCm / 2.54;
+            $this->heightFeet = (string) floor($totalInches / 12);
+            $this->heightInches = number_format($totalInches - ((int) $this->heightFeet * 12), 2, '.', '');
+        }
+    }
+
+    public function updatedHeightFeet(): void
+    {
+        $this->heightCanonicalCm = null;
+    }
+
+    public function updatedHeightInches(): void
+    {
+        $this->heightCanonicalCm = null;
+    }
+
+    public function updatedHeightCm(string $value): void
+    {
+        $this->heightCanonicalCm = $value === '' ? null : $value;
     }
 
     public function updateProfilePhoto(): void
@@ -163,8 +203,10 @@ new #[Layout('layouts.dominicanfit')] class extends Component
             'birthDate' => ['nullable', 'date', 'after_or_equal:1900-01-01', 'before_or_equal:today'],
             'sex' => ['nullable', 'in:M,F'],
             'weightUnit' => ['required', 'in:lb,kg'],
+            'heightUnit' => ['required', 'in:ft,cm'],
             'heightFeet' => ['nullable', 'integer', 'min:0', 'max:8'],
-            'heightInches' => ['nullable', 'integer', 'min:0', 'max:11'],
+            'heightInches' => ['nullable', 'numeric', 'min:0', 'max:11'],
+            'heightCm' => ['nullable', 'numeric', 'min:100', 'max:250'],
         ]);
 
         if ($validated['birthDate'] && Carbon::parse($validated['birthDate'])->age < 18) {
@@ -174,7 +216,9 @@ new #[Layout('layouts.dominicanfit')] class extends Component
         }
 
         $heightCm = null;
-        if ($validated['heightFeet'] !== '' || $validated['heightInches'] !== '') {
+        if ($validated['heightUnit'] === 'cm' && $validated['heightCm'] !== '') {
+            $heightCm = round((float) $validated['heightCm'], 2);
+        } elseif ($validated['heightFeet'] !== '' || $validated['heightInches'] !== '') {
             $heightCm = app(BodyFatCalculator::class)->heightFromImperial($validated['heightFeet'] ?: 0, $validated['heightInches'] ?: 0);
             if ($heightCm < 100 || $heightCm > 250) {
                 $this->addError('heightFeet', 'La estatura debe estar entre 100 y 250 cm.');
@@ -226,12 +270,12 @@ new #[Layout('layouts.dominicanfit')] class extends Component
 
 <div class="df-contenido grid gap-7 pb-8">
     <div>
-        <p class="text-sm font-bold text-df-action">Mi cuenta</p>
-        <h1 class="mt-1 text-3xl font-extrabold">Perfil</h1>
-        <p class="mt-2 text-df-muted">Administra tus datos personales, físicos y de acceso.</p>
+        <p class="text-sm font-bold text-df-action">Mi ficha corporal</p>
+        <h1 class="mt-1 text-3xl font-extrabold">Completa tu ficha</h1>
+        <p class="mt-2 text-df-muted">Usa tus datos reales para personalizar tus estimaciones y tu progreso.</p>
     </div>
 
-    <section class="rounded-[22px] border border-df-border bg-white p-5 shadow-df-panel sm:p-7">
+    <section class="order-2 rounded-[22px] border border-df-border bg-white p-5 shadow-df-panel sm:p-7">
         <h2 class="text-xl font-extrabold">Datos del usuario</h2>
         <div class="mt-6 flex flex-col gap-5 rounded-2xl bg-df-background p-4 sm:flex-row sm:items-center">
             <div
@@ -328,35 +372,54 @@ new #[Layout('layouts.dominicanfit')] class extends Component
         </form>
     </section>
 
-    <section class="rounded-[22px] border border-df-border bg-white p-5 shadow-df-panel sm:p-7">
-        <h2 class="text-xl font-extrabold">Datos físicos</h2>
-        <form wire:submit="updateProfileInformation" class="mt-6 grid gap-5">
-            <fieldset>
-                <legend class="text-sm font-bold">Sexo <span class="font-normal text-df-muted">(opcional)</span></legend>
-                <div class="mt-2 grid grid-cols-2 gap-3">
-                    <button type="button" wire:click="selectSex('M')" class="rounded-xl border-2 px-4 py-3 font-bold {{ $sex === 'M' ? 'border-df-action bg-df-lavender text-df-action' : 'border-df-border' }}">Hombre</button>
-                    <button type="button" wire:click="selectSex('F')" class="rounded-xl border-2 px-4 py-3 font-bold {{ $sex === 'F' ? 'border-df-action bg-df-lavender text-df-action' : 'border-df-border' }}">Mujer</button>
-                </div>
-            </fieldset>
-            <div class="grid gap-5 sm:grid-cols-2">
-                <flux:input wire:model="birthDate" label="Fecha de nacimiento" type="date" name="birthDate" />
+    <section class="order-1 rounded-[22px] border-2 border-df-action/30 bg-df-background p-5 shadow-df-panel sm:p-7" aria-labelledby="body-card-title">
+        <div class="flex items-center gap-4">
+            <div class="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-df-lavender text-xl font-extrabold text-df-action">
+                @if ($avatarPath)
+                    <img src="{{ Storage::disk('public')->url($avatarPath) }}" alt="" class="size-full object-cover" style="object-position: {{ $avatarPositionX }}% {{ $avatarPositionY }}%">
+                @else
+                    {{ auth()->user()->initials() }}
+                @endif
             </div>
             <div>
-                <span class="text-sm font-bold">Estatura <span class="font-normal text-df-muted">(opcional)</span></span>
+                <p class="text-sm font-bold text-df-action">Mi ficha corporal</p>
+                <h2 id="body-card-title" class="text-xl font-extrabold">Completa tus datos para estimar tu progreso</h2>
+                <p class="mt-1 text-sm text-df-muted">Solo pedimos lo necesario para cada método de medición.</p>
+            </div>
+        </div>
+        <form wire:submit="updateProfileInformation" class="mt-6 grid gap-5">
+            <flux:input wire:model="displayName" label="Nombre visible" type="text" name="displayName" required />
+            <fieldset>
+                <legend class="text-sm font-bold">Para estimar por peso <span class="font-normal text-df-muted">(opcional)</span></legend>
                 <div class="mt-2 grid grid-cols-2 gap-3">
-                    <flux:input wire:model="heightFeet" type="number" min="0" max="8" name="heightFeet" placeholder="Pies" />
-                    <flux:input wire:model="heightInches" type="number" min="0" max="11" name="heightInches" placeholder="Pulgadas" />
+                    <button type="button" wire:click="selectSex('M')" aria-pressed="{{ $sex === 'M' ? 'true' : 'false' }}" class="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 font-bold {{ $sex === 'M' ? 'border-df-action bg-df-lavender text-df-action' : 'border-df-border' }}"><img src="{{ asset('dominicanfit/perfil-hombre.webp') }}" alt="" class="size-8 object-contain">Hombre</button>
+                    <button type="button" wire:click="selectSex('F')" aria-pressed="{{ $sex === 'F' ? 'true' : 'false' }}" class="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 font-bold {{ $sex === 'F' ? 'border-df-action bg-df-lavender text-df-action' : 'border-df-border' }}"><img src="{{ asset('dominicanfit/perfil-mujer.webp') }}" alt="" class="size-8 object-contain">Mujer</button>
                 </div>
+                @if ($sex)<button type="button" wire:click="selectSex(null)" class="mt-2 min-h-12 text-sm font-bold text-df-muted underline">Quitar selección</button>@endif
+            </fieldset>
+            <flux:input wire:model="birthDate" label="Fecha de nacimiento" type="date" name="birthDate" />
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-3"><span class="text-sm font-bold">Estatura <span class="font-normal text-df-muted">(opcional)</span></span><div class="flex rounded-xl border border-df-border p-1" role="group" aria-label="Unidad de estatura"><button type="button" wire:click="$set('heightUnit', 'ft')" class="min-h-12 rounded-lg px-3 text-sm font-bold {{ $heightUnit === 'ft' ? 'bg-df-lavender text-df-action' : 'text-df-muted' }}">Pies / pulg.</button><button type="button" wire:click="$set('heightUnit', 'cm')" class="min-h-12 rounded-lg px-3 text-sm font-bold {{ $heightUnit === 'cm' ? 'bg-df-lavender text-df-action' : 'text-df-muted' }}">cm</button></div></div>
+                <div class="mt-2 grid grid-cols-2 gap-3">
+                    @if ($heightUnit === 'ft')
+                        <flux:input wire:model="heightFeet" type="number" min="0" max="8" name="heightFeet" placeholder="Pies" />
+                        <flux:input wire:model="heightInches" type="number" min="0" max="11" step="0.01" name="heightInches" placeholder="Pulgadas" />
+                    @else
+                        <div class="col-span-2"><flux:input wire:model="heightCm" type="number" min="100" max="250" step="0.01" name="heightCm" placeholder="Centímetros" /></div>
+                    @endif
+                </div>
+                @error('heightFeet')<p role="alert" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                @error('heightCm')<p role="alert" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
             <flux:select wire:model="weightUnit" label="Unidad de peso" name="weightUnit">
                 <flux:select.option value="lb">Libras (lb)</flux:select.option>
                 <flux:select.option value="kg">Kilogramos (kg)</flux:select.option>
             </flux:select>
-            <div><flux:button variant="primary" type="submit">Guardar datos físicos</flux:button></div>
+            <div><flux:button variant="primary" type="submit" class="min-h-14 w-full sm:w-auto">Guardar ficha</flux:button></div>
         </form>
     </section>
 
-    <section class="rounded-[22px] border border-df-border bg-white p-5 shadow-df-panel sm:p-7">
+    <section class="order-3 rounded-[22px] border border-df-border bg-white p-5 shadow-df-panel sm:p-7">
         <h2 class="text-xl font-extrabold">Clave de acceso</h2>
         <form wire:submit="updatePassword" class="mt-6 grid gap-5">
             <flux:input wire:model="currentPassword" label="Clave actual" type="password" name="currentPassword" required autocomplete="current-password" />

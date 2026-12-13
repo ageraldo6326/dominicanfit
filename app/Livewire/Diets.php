@@ -10,6 +10,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 #[Layout('layouts.dominicanfit')]
@@ -53,7 +54,14 @@ class Diets extends Component
     {
         if ($this->goalCode !== null && $this->goalCode !== $goalCode && auth()->user()->diets()->where('current_slot', 1)->exists()) {
             $this->pendingGoalCode = $goalCode;
-            $this->showGoalChange = true;
+            $option = app(DietCatalog::class)->plan($goalCode);
+            $this->dispatch(
+                'open-confirmation',
+                action: 'diet-goal-change',
+                title: 'Revisar nuevo objetivo',
+                message: "Se preparará el menú «{$option['label']}» para que lo revises. Tu dieta actual seguirá vigente hasta que guardes el reemplazo.",
+                confirmLabel: 'Revisar menú',
+            );
 
             return;
         }
@@ -74,6 +82,14 @@ class Diets extends Component
         $this->showGoalChange = false;
     }
 
+    #[On('confirmation-confirmed')]
+    public function handleConfirmation(string $action): void
+    {
+        if ($action === 'diet-goal-change') {
+            $this->confirmGoalChange();
+        }
+    }
+
     public function save(SaveDiet $action): void
     {
         if ($this->goalCode === null) {
@@ -89,6 +105,7 @@ class Diets extends Component
     public function selectDay(int $day): void
     {
         abort_unless($day >= 1 && $day <= 7, 422);
+        $this->refreshState();
         $this->selectedDay = $day;
     }
 
@@ -132,6 +149,7 @@ class Diets extends Component
 
         return view('livewire.diets', [
             'options' => $catalogData['plans'],
+            'current' => $current,
             'plan' => $plan,
             'day' => $day,
             'notice' => $current?->snapshot['notice'] ?? $catalogData['notice'],

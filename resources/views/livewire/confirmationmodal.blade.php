@@ -65,7 +65,7 @@ new class extends Component
                 <p id="confirmation-message" class="mt-4 text-sm leading-6 text-df-muted">{{ $message }}</p>
                 <div class="mt-6 grid grid-cols-2 gap-3">
                     <button type="button" wire:click="close" class="rounded-xl border-2 border-df-border px-4 py-3 text-sm font-extrabold text-df-ink hover:bg-df-background">Cancelar</button>
-                    <button type="button" wire:click="confirm" wire:loading.attr="disabled" class="rounded-xl bg-red-600 px-4 py-3 text-sm font-extrabold text-white hover:bg-red-700 disabled:opacity-60">{{ $confirmLabel }}</button>
+                    <button type="button" wire:click="confirm" wire:loading.attr="disabled" class="rounded-xl px-4 py-3 text-sm font-extrabold disabled:opacity-60 {{ $action === 'diet-goal-change' ? 'bg-df-lavender text-df-on-action hover:bg-df-lavender/80' : 'bg-red-600 text-white hover:bg-red-700' }}">{{ $confirmLabel }}</button>
                 </div>
     </flux:modal>
 </div>
