@@ -1,11 +1,12 @@
 @extends('dominicanfit.publico.base')
-@section('title', 'Control de acondicionamiento físico')
+@section('title', 'Tu cuerpo, tu progreso')
+@section('body-class', 'dfp-landing')
 @section('head')
     <meta name="description" content="Lleva el control de tu acondicionamiento físico con DominicanFit: registra tus ejercicios, alimentación, sueño y composición corporal para entender tu progreso.">
     <meta name="keywords" content="acondicionamiento físico, seguimiento de composición corporal, ejercicios, alimentación saludable, sueño, hábitos saludables, progreso fitness">
     <link rel="canonical" href="{{ route('home') }}">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#6941e7">
+    <meta name="theme-color" content="#0A0F1B">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="es_DO">
     <meta property="og:site_name" content="DominicanFit">
@@ -37,9 +38,9 @@
     </script>
 @endsection
 @section('content')
-<div id="inicio">
+<div id="inicio" x-data="{ menuOpen: false, demo: 'rutinas' }" x-on:keydown.escape.window="menuOpen = false; $nextTick(() => $refs.menuButton.focus())" class="dfp-landing-shell">
 <header class="dfp-header">
-    <div class="dfp-wrap flex items-center justify-between">
+    <div class="dfp-wrap dfp-landing-header">
         @include('dominicanfit.publico.marca')
         <nav class="dfp-nav items-center" aria-label="Navegación principal">
             <a href="#inicio" aria-current="page">Inicio</a>
@@ -55,16 +56,31 @@
                     <a href="{{ route('register') }}" class="dfp-btn dfp-primary dfp-register">Crear cuenta</a>
                 @endif
             @endauth
+            <button type="button" class="dfp-menu-toggle" aria-label="Abrir menú" aria-controls="df-mobile-navigation" aria-expanded="false" x-bind:aria-expanded="menuOpen.toString()" x-on:click="menuOpen = !menuOpen" x-ref="menuButton">
+                <span></span><span></span><span></span>
+            </button>
         </div>
     </div>
+    <nav id="df-mobile-navigation" class="dfp-mobile-nav" aria-label="Navegación móvil" x-cloak x-show="menuOpen" x-transition.opacity x-on:click="menuOpen = false">
+        <a href="#inicio">Inicio</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#preguntas">Preguntas frecuentes</a>
+        @guest
+            <a href="{{ route('login') }}">Iniciar sesión</a>
+        @endguest
+    </nav>
 </header>
 <main>
     <section class="dfp-hero" aria-labelledby="dfp-head">
-        <div class="dfp-wrap dfp-grid">
+        <div class="dfp-wrap dfp-landing-hero">
+            <figure class="dfp-art" aria-label="Atleta de demostración de DominicanFit">
+                @include('dominicanfit.publico.figuras')
+                <span class="dfp-art-label">Entrena con intención</span>
+            </figure>
             <div class="dfp-copy">
-                <div class="dfp-label inline-flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-activity" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"></path></svg> Composición corporal</div>
+                <div class="dfp-label">DominicanFit / acondicionamiento</div>
                 <h1 id="dfp-head">Tu cuerpo,<br><em>tu progreso.</em></h1>
-                <p>Lleva el control de tu acondicionamiento físico desde un solo lugar: registra tus ejercicios, alimentación, sueño y composición corporal para entender tu evolución.</p>
+                <p>Organiza tus rutinas, disfruta un menú con sabor dominicano y sigue tu progreso en un solo lugar.</p>
                 <div class="dfp-buttons flex items-center">
                     @auth
                 <a class="dfp-btn dfp-primary" href="{{ Route::has('dashboard') ? route('dashboard') : url('/dashboard') }}">Ir a mi panel</a>
@@ -75,17 +91,26 @@
                         <a class="dfp-btn dfp-primary" href="{{ route('login') }}">Iniciar sesión</a>
                     @endif
             @endauth
-                    <a class="dfp-btn dfp-outline" href="#como-funciona">Cómo funciona <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></a>
+                    <a class="dfp-btn dfp-outline" href="#como-funciona">Ver cómo funciona</a>
                 </div>
             </div>
-            <figure class="dfp-art" aria-label="Ejemplo de seguimiento con datos ficticios">
-                @include('dominicanfit.publico.figuras')
-                @include('dominicanfit.publico.grafico')
-                <div class="dfp-streak">
-    <div class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> Esta semana</div>
-    <div class="dfp-week flex justify-between"><span>L<i><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></i></span><span>M<i></i></span><span>X<i><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></i></span><span>J<i></i></span><span>V<i><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></i></span><span>S<i></i></span><span>D<i></i></span></div>
-</div>
-            </figure>
+        </div>
+    </section>
+    <section class="dfp-demo" id="como-funciona" aria-labelledby="demo-title">
+        <div class="dfp-wrap">
+            <div class="dfp-section-heading"><div class="dfp-label">Una vista de tu proceso</div><h2 id="demo-title">Todo lo que necesitas para avanzar</h2><p>Explora una demostración con datos de ejemplo. Tus registros reales solo aparecen cuando creas tu cuenta.</p></div>
+            <div class="dfp-demo-layout">
+                <div class="dfp-demo-tabs" role="tablist" aria-label="Demostración de DominicanFit">
+                    <button type="button" role="tab" aria-controls="df-demo-panel" x-bind:aria-selected="demo === 'rutinas'" x-on:click="demo = 'rutinas'" :class="{ 'is-active': demo === 'rutinas' }">Rutinas <span>Planifica tu semana</span></button>
+                    <button type="button" role="tab" aria-controls="df-demo-panel" x-bind:aria-selected="demo === 'alimentacion'" x-on:click="demo = 'alimentacion'" :class="{ 'is-active': demo === 'alimentacion' }">Alimentación <span>Día 3 de ejemplo</span></button>
+                    <button type="button" role="tab" aria-controls="df-demo-panel" x-bind:aria-selected="demo === 'progreso'" x-on:click="demo = 'progreso'" :class="{ 'is-active': demo === 'progreso' }">Progreso <span>Compara tus registros</span></button>
+                </div>
+                <div id="df-demo-panel" class="dfp-demo-panel" role="tabpanel" aria-live="polite">
+                    <div x-show="demo === 'rutinas'" x-transition.opacity><div class="dfp-panel-kicker">Ejemplo de demostración</div><h3>Semana de fuerza y movilidad</h3><div class="dfp-week-grid"><span class="is-done">L <b>Fuerza</b></span><span> M <b>Descanso</b></span><span class="is-done">X <b>Tren superior</b></span><span> J <b>Descanso</b></span><span> V <b>Movilidad</b></span><span> S <b>Cardio</b></span><span> D <b>Descanso</b></span></div></div>
+                    <div x-show="demo === 'alimentacion'" x-cloak x-transition.opacity><div class="dfp-panel-kicker">Ejemplo de demostración · Día 3</div><h3>Menú con sabor dominicano</h3><ul class="dfp-menu-list"><li><span>Desayuno</span><b>Avena con guineo y canela</b></li><li><span>Almuerzo</span><b>Pollo guisado, arroz y ensalada</b></li><li><span>Cena</span><b>Yuca hervida y huevos</b></li></ul></div>
+                    <div x-show="demo === 'progreso'" x-cloak x-transition.opacity><div class="dfp-panel-kicker">Ejemplo de demostración</div><h3>Una lectura clara de tu evolución</h3><div class="dfp-progress-list"><div><span>09 dic 2026 · Máquina</span><b>25.0%</b></div><div><span>06 dic 2026 · Estimación</span><b>24.6%</b></div><div><span>Variación</span><strong>−0.4 pp</strong></div></div></div>
+                </div>
+            </div>
         </div>
     </section>
     <section class="dfp-pillars" aria-labelledby="pilares-title">
@@ -114,7 +139,7 @@
             </div>
         </div>
     </section>
-    <section class="dfp-wrap dfp-steps" id="como-funciona">
+    <section class="dfp-wrap dfp-steps">
         <h2>Cómo funciona</h2>
         <ol class="grid">
             <li>
@@ -144,8 +169,8 @@
 </main>
 <footer class="dfp-footer">
     <div class="dfp-wrap flex items-center justify-between">
-        @include('dominicanfit.publico.marca')
-        <a href="#inicio">Volver al inicio</a>
+        <div><p class="dfp-footer-kicker">DominicanFit</p><p>Tu cuerpo, tu progreso.</p></div>
+        <div class="dfp-footer-links"><a href="#inicio">Volver al inicio</a><a href="{{ route('login') }}">Iniciar sesión</a></div>
     </div>
 </footer>
 </div>

@@ -430,3 +430,23 @@
 - Integridad: `git diff --check` correcto; respaldo externo conservado.
 - Validación visual pendiente: no hay navegador IAB disponible; no se declaran verificadas las resoluciones 360×800, 390×844, 768×1024, 1363×936 y 1440×1000, ni el foco real, teclado virtual, desbordamiento o safe area.
 - Alcance: no se ejecutaron migraciones, no se modificaron datos reales, no se hizo commit, push ni despliegue, y no se inició FF-05.
+
+## Rediseño Futuristic Fitness · FF-06.1 Landing pública
+
+- [x] Auditar `/`, su vista, layout público, marca, figuras, FAQ Livewire, recursos, SEO y pruebas; registrar diferencias de Vibe Coding.
+- [x] Crear respaldo externo verificable antes de editar: `C:\Users\18297\AppData\Local\Temp\dominicanfit-ff061-backup-20261213` con manifiesto SHA-256.
+- [x] Refactorizar la portada con identidad Futuristic Fitness aislada: fondo `#0A0F1B`, superficie `#151C2B`, texto `#F8FAFF`, secundario `#ACB4C8`, lavanda `#B399FF`, lima `#CEFA1A` y Manrope.
+- [x] Conservar H1, autenticación, rutas, SEO, Open Graph, JSON-LD, FAQ existente y navegación hacia el área privada.
+- [x] Añadir navegación móvil cerrada con Escape, CTA real, hero, figuras locales, demostración interactiva de Rutinas/Alimentación/Progreso, FAQ ampliada y footer.
+- [x] Añadir regresiones HTTP para SEO, demo, navegación móvil, preguntas adicionales y estados de portada.
+- [x] Crear `docs/dominicanfit/diseno/futuristic-fitness/landing/FUNCTIONAL-INVENTORY.md` con inventario previo/posterior, respaldo y límites.
+- [ ] Ejecutar revisión visual y mediciones en 360×800, 390×844, 768×1024, 1363×936 y 1440×1000; navegador IAB no disponible en esta sesión.
+- [ ] Confirmar si se entregará el `atleta.webp` ausente en la copia actual; mientras tanto se reutilizan las figuras WebP existentes.
+
+### Verificación FF-06.1
+
+- Pest focalizado: `vendor/bin/pest --compact tests/Feature/DominicanFitPublicoTest.php` — 5 pruebas, 30 aserciones, correctas.
+- Suite completa: `php -d opcache.enable_cli=0 artisan test --compact` — 98 pruebas, 367 aserciones, correctas.
+- Pint: `vendor/bin/pint --dirty --format agent` correcto. Build: `npm.cmd run build` correcto fuera del sandbox; permanecen advertencias preexistentes de fuentes Manrope no resueltas en build y chunk JS vacío.
+- Integridad: `git diff --check` correcto.
+- No se ejecutaron migraciones, no se hizo commit, push, despliegue ni se inició FF-06.2.
