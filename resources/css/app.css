@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '../../vendor/livewire/flux/dist/flux.css';
 @import './df-publico.css';
+@import './df-acceso-ff.css';
 
 html {
     -webkit-tap-highlight-color: transparent;

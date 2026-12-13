@@ -234,8 +234,25 @@
     .dfp-privacy-intro h1 em{display:inline-block;max-width:100%}
     .dfp-privacy-intro p,.dfp-privacy-card p{overflow-wrap:anywhere;word-break:normal}
 }
-.dfp-landing .dfp-landing-header{display:flex!important;align-items:center;flex-wrap:nowrap!important;min-width:0}
-.dfp-landing .dfp-landing-header>.dfp-brand{flex:0 0 auto}
-.dfp-landing .dfp-landing-header>.dfp-nav{display:flex;flex:1 1 auto;justify-content:center;min-width:0;white-space:nowrap}
-.dfp-landing .dfp-landing-header>.dfp-actions{flex:0 0 auto;margin-left:auto;white-space:nowrap}
-@media(max-width:900px){.dfp-landing .dfp-landing-header{justify-content:space-between}.dfp-landing .dfp-landing-header>.dfp-nav{display:none}.dfp-landing .dfp-header .dfp-register{display:none}.dfp-landing .dfp-menu-toggle{display:block}.dfp-landing .dfp-mobile-nav{display:grid;gap:4px;padding:8px 16px 16px;border-top:1px solid #ffffff12;background:var(--df-bg)}.dfp-landing .dfp-mobile-nav a{padding:14px 8px;color:var(--df-text);font-weight:800;border-bottom:1px solid #ffffff12}}
+.dfp-landing .dfp-landing-header,.dfp-privacy .dfp-landing-header{display:flex!important;align-items:center;flex-wrap:nowrap!important;min-width:0;min-height:clamp(4rem,min(5.4vw,8vh),5.5rem);gap:clamp(.75rem,1.7vw,1.5rem)}
+.dfp-landing .dfp-landing-header>.dfp-brand,.dfp-privacy .dfp-landing-header>.dfp-brand{flex:0 0 auto;font-size:clamp(.95rem,1.6vw,1.4rem);letter-spacing:-.06em}
+.dfp-landing .dfp-landing-header>.dfp-brand img,.dfp-privacy .dfp-landing-header>.dfp-brand img{width:clamp(1.8rem,2.7vw,2.4rem);height:auto}
+.dfp-landing .dfp-landing-header>.dfp-nav,.dfp-privacy .dfp-landing-header>.dfp-nav{display:flex;flex:1 1 auto;justify-content:center;min-width:0;white-space:nowrap;gap:clamp(.75rem,2vw,1.75rem);font-size:clamp(.72rem,1.05vw,.95rem)}
+.dfp-landing .dfp-landing-header>.dfp-actions,.dfp-privacy .dfp-landing-header>.dfp-actions{flex:0 0 auto;margin-left:auto;white-space:nowrap;gap:clamp(.5rem,1.3vw,1.1rem);font-size:clamp(.72rem,1vw,.95rem)}
+.dfp-landing .dfp-header .dfp-btn,.dfp-privacy .dfp-header .dfp-btn,.dfp-landing .dfp-header .dfp-textlink,.dfp-privacy .dfp-header .dfp-textlink{min-height:clamp(2.75rem,min(4.2vw,7vh),3.5rem);padding-inline:clamp(.7rem,1.35vw,1.35rem);font-size:clamp(.72rem,1.05vw,.95rem);border-radius:clamp(.65rem,1vw,.9rem)}
+@media(max-width:900px){
+    .dfp-landing .dfp-landing-header,.dfp-privacy .dfp-landing-header{justify-content:space-between;min-height:clamp(4rem,min(17vw,8vh),4.75rem);gap:clamp(.45rem,2.5vw,.8rem)}
+    .dfp-landing .dfp-landing-header>.dfp-nav,.dfp-privacy .dfp-landing-header>.dfp-nav{display:none}
+    .dfp-landing .dfp-header .dfp-register,.dfp-privacy .dfp-header .dfp-register{display:none}
+    .dfp-landing .dfp-menu-toggle,.dfp-privacy .dfp-menu-toggle{display:block;width:clamp(2.75rem,12vw,3rem);height:clamp(2.75rem,12vw,3rem);padding:clamp(.6rem,2.8vw,.75rem)}
+    .dfp-landing .dfp-header .dfp-btn,.dfp-privacy .dfp-header .dfp-btn,.dfp-landing .dfp-header .dfp-textlink,.dfp-privacy .dfp-header .dfp-textlink{min-height:clamp(2.75rem,min(12vw,7vh),3rem);padding-inline:clamp(.65rem,3.2vw,1rem);font-size:clamp(.7rem,2.8vw,.875rem)}
+    .dfp-landing .dfp-mobile-nav,.dfp-privacy .dfp-mobile-nav{display:grid;gap:4px;padding:clamp(.5rem,2vw,.75rem) clamp(.75rem,4vw,1rem) clamp(.75rem,4vw,1rem);border-top:1px solid #ffffff12;background:var(--df-bg)}
+    .dfp-landing .dfp-mobile-nav a,.dfp-privacy .dfp-mobile-nav a{padding:clamp(.7rem,3.5vw,.9rem) clamp(.4rem,2vw,.5rem);color:var(--df-text);font-size:clamp(.8rem,3.8vw,1rem);font-weight:800;border-bottom:1px solid #ffffff12}
+}
+@media(max-width:740px){
+    .dfp-landing .dfp-buttons .dfp-btn{min-height:clamp(3rem,7vh,3.5rem);min-width:clamp(8.5rem,39vw,12rem);padding-inline:clamp(.7rem,3.5vw,1.2rem);font-size:clamp(.78rem,3.7vw,1rem)}
+}
+@media(max-width:370px){
+    .dfp-landing .dfp-header .dfp-btn,.dfp-privacy .dfp-header .dfp-btn,.dfp-landing .dfp-header .dfp-textlink,.dfp-privacy .dfp-header .dfp-textlink{padding-inline:clamp(.55rem,2.8vw,.8rem);font-size:clamp(.66rem,3.2vw,.78rem)}
+    .dfp-landing .dfp-buttons .dfp-btn{min-width:0;padding-inline:clamp(.55rem,3vw,.8rem);font-size:clamp(.72rem,3.5vw,.875rem)}
+}

@@ -87,6 +87,47 @@ class DominicanFitPublicoTest extends TestCase
             ->assertSee('autocomplete="current-password"', false);
     }
 
+    public function test_el_acceso_usa_la_envoltura_futuristic_y_el_control_de_clave(): void
+    {
+        $this->withoutVite()
+            ->get(route('login'))
+            ->assertOk()
+            ->assertSee('class="dfa login"', false)
+            ->assertSee('class="auth-primary"', false)
+            ->assertSee('x-bind:type="visible ? \'text\' : \'password\'"', false)
+            ->assertSeeText('Tus datos son confidenciales')
+            ->assertSee(route('privacidad'));
+    }
+
+    public function test_el_registro_conserva_todos_los_campos_y_usa_la_envoltura_futuristic(): void
+    {
+        $this->withoutVite()
+            ->get(route('register'))
+            ->assertOk()
+            ->assertSee('class="dfa register"', false)
+            ->assertSeeText('Crea tu cuenta')
+            ->assertSeeText('Datos de acceso')
+            ->assertSeeText('Datos de tu perfil')
+            ->assertSee('name="name"', false)
+            ->assertSee('name="username"', false)
+            ->assertSee('name="email"', false)
+            ->assertSee('name="password_confirmation"', false)
+            ->assertSee('name="displayName"', false)
+            ->assertSee('name="birthDate"', false)
+            ->assertSee('name="weightUnit"', false)
+            ->assertSee('name="heightFeet"', false)
+            ->assertSee('name="heightInches"', false)
+            ->assertSee('class="auth-primary"', false)
+            ->assertSee(route('privacidad'));
+    }
+
+    public function test_el_acceso_no_repite_el_enlace_para_crear_cuenta(): void
+    {
+        $response = $this->withoutVite()->get(route('login'));
+
+        expect(substr_count($response->getContent(), '¿Aún no tienes cuenta?'))->toBe(1);
+    }
+
     public function test_las_preguntas_se_abren_cambian_y_cierran(): void
     {
         Livewire::test(PreguntasPublicas::class)

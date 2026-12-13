@@ -474,3 +474,22 @@
 - Pint: `vendor/bin/pint --dirty --format agent` correcto. Build: `npm.cmd run build` correcto; permanecen advertencias preexistentes de Manrope no resuelta en build y chunk JS vacío.
 - Integridad: `git diff --check` correcto.
 - No se ejecutaron migraciones, commit, push, despliegue ni FF-06.2.
+
+## Rediseño Futuristic Fitness · FF-06.2 Acceso y registro
+
+- [x] Auditar rutas, layouts, vistas Volt, formularios, campos, validaciones, estados, redirecciones, recuperación y cambios de Vibe Coding antes de editar.
+- [x] Ejecutar el diagnóstico y la copia selectiva de `acceso/instalar.mjs`; conservar logo y Manrope idénticos, incorporar atleta, CSS y componentes FF-06.2.
+- [x] Refactorizar visualmente Login y Crear cuenta con `.dfa`, fondo oscuro, superficies, lavanda, lima, Manrope, cabecera compacta e imagen de atletas responsive.
+- [x] Conservar autenticación, rate limiting, Recordarme, recuperación, errores, Livewire, campos de perfil, unidades, validaciones, transacción, evento y redirección.
+- [x] Incorporar mostrar/ocultar contraseña por campo, estados de carga, privacidad en Login y privacidad antes del CTA de registro.
+- [x] Crear `docs/dominicanfit/diseno/futuristic-fitness/acceso/FUNCTIONAL-INVENTORY.md` con inventario previo/posterior, respaldo, límites y reversión selectiva.
+- [ ] Completar capturas y mediciones visuales en 360×800, 390×844, 768×1024 y 1363×936; validar teclado, gestor de contraseñas, foco y texto ampliado en navegador/dispositivo real.
+
+### Verificación FF-06.2
+
+- TDD: pruebas estructurales nuevas fallaron antes de la integración y pasaron después.
+- Pest focalizado: 15 pruebas, 88 aserciones, correctas (`DominicanFitPublicoTest`, `RegistrationTest`, `AuthenticationTest`).
+- Suite completa: `php -d opcache.enable_cli=0 artisan test --compact` — 102 pruebas, 407 aserciones, correctas.
+- Pint: `vendor/bin/pint --dirty --format agent` correcto. Build: `npm.cmd run build` correcto; permanecen advertencias preexistentes de fuentes Manrope no resueltas en build y chunk JS vacío.
+- Integridad: `git diff --check` correcto.
+- No se ejecutaron migraciones, commit, push ni despliegue.
