@@ -1,0 +1,64 @@
+/* Vista S1. Usa Manrope y el espacio inferior de la navegación del layout. */
+.df-s1 {
+  --s1-line:#2b3447; --s1-lilac:var(--df-lavender,#B399FF); --s1-bg:var(--df-bg,#0A0F1B);
+  --s1-text:var(--df-text,#F8FAFF); --s1-muted:var(--df-muted,#ACB4C8);
+  margin-inline:auto; width:100%; max-width:1200px; padding:0 var(--s1-gutter,clamp(16px,5vw,24px)) calc(32px + env(safe-area-inset-bottom));
+  background:var(--s1-bg); color:var(--s1-text); font:500 1rem/1.55 Manrope,system-ui,sans-serif; overflow-wrap:anywhere;
+}
+.df-s1, .df-s1 * {box-sizing:border-box}
+.df-s1 [hidden] {display:none!important}
+.df-s1 :is(h1,h2,h3,p,ol) {margin:0;padding:0}
+.df-s1 :is(h1,h2,h3) {font-weight:800;line-height:1.16;letter-spacing:-.035em}
+.df-s1 h1 {font-size:clamp(2.125rem,10.4vw,2.5rem);margin:9px 0 12px;letter-spacing:-.05em}
+.df-s1 h2 {font-size:1.5rem;margin-bottom:16px}
+.df-s1 h3 {font-size:1.125rem;margin-bottom:6px}
+.df-s1 p {color:var(--s1-muted)}
+.df-s1 svg {width:24px;height:24px;stroke:var(--s1-lilac);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+.df-s1 a {display:inline-flex;align-items:center;min-height:48px;color:var(--s1-lilac);text-decoration:underline;text-underline-offset:4px}
+.df-s1 :focus-visible {outline:3px solid var(--s1-lilac);outline-offset:3px}
+.df-s1 nav,.df-s1 .s1-refs {display:flex;align-items:center;gap:0 14px;flex-wrap:wrap;font-size:.875rem;color:var(--s1-muted)}
+.df-s1 nav {justify-content:flex-end;font-weight:700}
+.df-s1 nav a {text-decoration:none}
+.df-s1 .s1-art img {width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;display:block;mask-image:linear-gradient(0deg,transparent,#000 21%,#000 92%,transparent)}
+.df-s1 .s1-art {max-width:600px;margin:auto;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.df-s1 .s1-tag,.df-s1 .s1-track,.df-s1 .s1-seek {display:flex;align-items:center;gap:9px;font-size:.875rem}
+.df-s1 .s1-tag {font-weight:750;color:var(--s1-lilac)}
+.df-s1 .s1-track {margin:20px 0 12px;flex-wrap:wrap;color:var(--s1-muted)}
+.df-s1 .s1-track b {font-size:1.08rem;color:var(--s1-text)}
+.df-s1 .s1-track span {padding-left:9px;border-left:1px solid #636d82}
+.df-s1 .s1-seek input {min-width:0;flex:1;height:48px;accent-color:var(--s1-lilac)}
+.df-s1 .s1-note {font-size:.875rem;margin-top:12px}
+.df-s1 audio {width:100%}
+.df-s1 button {display:flex;align-items:center;justify-content:center;gap:10px;border:0;width:100%;min-height:56px;padding:12px;cursor:pointer;border-radius:14px;background:var(--df-action,#CEFA1A);color:#0A0F1B;font:800 1.125rem/1.35 Manrope,system-ui,sans-serif}
+.df-s1 button svg {stroke:none;fill:currentColor}
+.df-s1 section {margin-block:32px}
+.df-s1 [id] {scroll-margin-top:var(--s1-scroll,88px)}
+.df-s1 .s1-steps {display:grid;list-style:none;gap:16px;margin-bottom:16px}
+.df-s1 .s1-steps li {border-top:1px solid var(--s1-line);position:relative;padding:16px 0 0 38px}
+.df-s1 .s1-steps svg {position:absolute;left:0}
+.df-s1 details,.df-s1 .s1-sources li {border-bottom:1px solid var(--s1-line)}
+.df-s1 summary {display:flex;list-style:none;align-items:center;gap:12px;padding:18px 0;cursor:pointer;font-weight:750;line-height:1.3;font-size:1.06rem}
+.df-s1 summary::-webkit-details-marker {display:none}
+.df-s1 summary::after {content:"+";margin-left:auto;font-size:1.5rem;color:var(--s1-lilac)}
+.df-s1 details[open] summary::after {content:"−"}
+.df-s1 details[open] summary,.df-s1 .s1-help h2 {color:var(--s1-lilac)}
+.df-s1 .s1-body {max-width:790px;margin-bottom:18px}
+.df-s1 .s1-body p,.df-s1 .s1-help p {max-width:850px;margin-bottom:14px}
+.df-s1 .s1-action {padding:6px 0 6px 16px;border-left:3px solid var(--s1-lilac);color:var(--s1-text)}
+.df-s1 .s1-help {padding:20px;border-radius:16px;background:var(--df-surface,#151C2B)}
+.df-s1 .s1-sources {padding-left:25px;list-style:decimal}
+.df-s1 .s1-sources li {padding:6px 0}
+.df-s1 .s1-sources li:target {background:var(--df-surface,#151C2B)}
+@media(max-width:540px){.df-s1 nav a:first-child{display:none}}
+@media(min-width:761px){
+  .df-s1 .s1-hero {display:flex;align-items:center;padding-block:24px}
+  .df-s1 .s1-art {order:2;flex:1;min-width:0;max-width:none}
+  .df-s1 .s1-copy {width:44%}
+  .df-s1 .s1-player {max-width:388px}
+  .df-s1 h1 {font-size:clamp(2.75rem,4.8vw,4rem)}
+  .df-s1 h2 {font-size:1.8rem}
+  .df-s1 .s1-steps {grid-template-columns:repeat(3,1fr);gap:26px}
+  .df-s1 .s1-steps li {padding:18px 0 0}
+  .df-s1 .s1-steps svg {position:static;margin-bottom:8px}
+  .df-s1 .s1-body {margin-left:36px}
+}

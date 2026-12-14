@@ -1,0 +1,86 @@
+[
+  {
+    "id": "S1-01",
+    "caso": "Acceso de visitante",
+    "accion": "Abrir la URL sin sesión y con un rol insuficiente.",
+    "esperado": "Aplicar el mismo control de acceso que en la zona de clientes, sin exponer contenido personal."
+  },
+  {
+    "id": "S1-02",
+    "caso": "Sin planes",
+    "accion": "Abrir con un cliente autorizado sin rutina ni dieta.",
+    "esperado": "Guía completa y sin requisitos previos. Ocultar solo los enlaces inexistentes o no autorizados."
+  },
+  {
+    "id": "S1-03",
+    "caso": "Desde rutinas",
+    "accion": "Abrir ?tema=ejercicio#ejercicio desde el resumen o el día de descanso.",
+    "esperado": "Pregunta abierta, destino visible y retorno a la pantalla real."
+  },
+  {
+    "id": "S1-04",
+    "caso": "Desde dieta",
+    "accion": "Abrir ?tema=alimentacion#alimentacion desde el menú.",
+    "esperado": "Pregunta y retorno correctos. No se modifican el objetivo, menú ni día."
+  },
+  {
+    "id": "S1-05",
+    "caso": "Entradas inesperadas",
+    "accion": "Probar tema vacío, desconocido, tema[]=x y HTML en tema.",
+    "esperado": "Guía normal sin advertencias internas ni código ejecutado."
+  },
+  {
+    "id": "S1-06",
+    "caso": "Contenido",
+    "accion": "Abrir todas las preguntas y revisar enlaces.",
+    "esperado": "Tres pasos, ocho temas únicos, once fuentes HTTPS, consulta y aviso visibles. Las fuentes corresponden a la sección."
+  },
+  {
+    "id": "S1-07",
+    "caso": "Audio",
+    "accion": "Comprobar pausa inicial, iniciar, adelantar, pausar, continuar, llegar al final y reiniciar.",
+    "esperado": "La pista se detiene a los 300 s. El botón refleja el estado. No se inicia sola ni se repite."
+  },
+  {
+    "id": "S1-08",
+    "caso": "Navegación",
+    "accion": "Abrir preguntas mientras suena la pista, salir con navegación Livewire y volver.",
+    "esperado": "Continúa al abrir preguntas. Al salir se detiene. No se duplica el reproductor."
+  },
+  {
+    "id": "S1-09",
+    "caso": "Error de recursos",
+    "accion": "Simular por separado WebP y MP3 no disponibles.",
+    "esperado": "Se conserva la guía. Sin imagen rota y con mensaje útil si falla el audio."
+  },
+  {
+    "id": "S1-10",
+    "caso": "Accesibilidad",
+    "accion": "Comprobar teclado, zoom al 200 %, foco y controles nativos sin Alpine.",
+    "esperado": "Desplegables y controles accesibles, sin recorte de textos."
+  },
+  {
+    "id": "S1-11",
+    "caso": "Diseño",
+    "accion": "Probar 320, 360, 390, 768, 1280 y 1440 px. Comparar con la referencia.",
+    "esperado": "Ambos rostros completos, sin desplazamiento horizontal. En 390 × 844 el botón queda visible. La barra inferior no tapa el aviso."
+  },
+  {
+    "id": "S1-12",
+    "caso": "Integridad",
+    "accion": "En entorno aislado simular JSON ausente, mal formado y dominio no autorizado.",
+    "esperado": "Estado de error legible sin detalles internos. Otros módulos operativos."
+  },
+  {
+    "id": "S1-13",
+    "caso": "Regresión",
+    "accion": "Comparar planes antes y después de visitar la guía. Revisar acceso, dieta, rutinas y navegación.",
+    "esperado": "Sin escrituras en planes, nuevas tablas ni estilos ajenos modificados."
+  },
+  {
+    "id": "S1-14",
+    "caso": "Entrega de medios",
+    "accion": "Comprobar URL de imagen, tipo audio/mpeg y solicitud Range: bytes=0-1023 en entorno web.",
+    "esperado": "WebP legible y respuesta 206 con rango correcto. Aplicar los permisos reales si el medio es privado."
+  }
+]

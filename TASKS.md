@@ -493,3 +493,20 @@
 - Pint: `vendor/bin/pint --dirty --format agent` correcto. Build: `npm.cmd run build` correcto; permanecen advertencias preexistentes de fuentes Manrope no resueltas en build y chunk JS vacío.
 - Integridad: `git diff --check` correcto.
 - No se ejecutaron migraciones, commit, push ni despliegue.
+
+## Mi descanso · S1.3
+
+- [x] Integrar el contenido editorial nuevo de `docs/dominicanfit/sueno/diseno/futuristic-fitness/sueno/` en `resources/content/dominicanfit/sueno/sueno.es-DO.json`, conservando 3 pasos, 8 temas y 11 fuentes HTTPS.
+- [x] Crear `sleep.index` (`GET /mi-descanso`) con acceso `auth`, lector `GuiaDescanso`, estado de error recuperable y tema inicial validado en servidor.
+- [x] Integrar la guía Futuristic Fitness con ilustración local, audio opcional sin repetición, control de progreso, fallback de audio, anclas, consulta visible y aviso educativo.
+- [x] Añadir enlaces reales a Mis rutinas y Mi dieta; adaptar «Mi dieta» a «tu menú» cuando no hay plan vigente sin ocultar un destino autorizado.
+- [x] Añadir navegación superior/inferior, importación única de CSS y ruta autenticada `sleep.audio` con respuestas parciales `206` para `Range`.
+- [x] Cubrir acceso, contenido, temas válidos/inesperados, integración, aislamiento, medios y rango de audio en `tests/Feature/SleepTest.php`.
+
+### Verificación S1.3
+
+- Pruebas focalizadas con rutinas y dieta: 39 pruebas, 153 aserciones, correctas. Suite completa: 109 pruebas, 440 aserciones, correctas.
+- Pint correcto y `git diff --check` correcto. Build Vite 6.1.1 correcto; permanecen las advertencias preexistentes de Manrope no resuelta y chunk JS vacío.
+- Medios: WebP `200 image/webp`; audio `206 audio/mpeg` con `Content-Range` y `Content-Length` verificados mediante prueba HTTP de aplicación.
+- Los casos S1-01–S1-14 fueron contrastados con las pruebas automatizadas y el contrato nuevo; teclado, zoom, dimensiones renderizadas y dispositivo físico quedan pendientes de navegador/dispositivo real.
+- No se ejecutaron migraciones, no se modificaron planes ni se hizo commit, push o despliegue.

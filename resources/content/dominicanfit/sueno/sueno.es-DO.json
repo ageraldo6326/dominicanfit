@@ -1,0 +1,255 @@
+{
+  "version": "S1.0",
+  "locale": "es-DO",
+  "fecha_fuentes": "2026-12-14",
+  "titulo": "Mi descanso",
+  "intro": "Mientras duermes, tu cuerpo repara tejidos y regula el apetito. Cuida tu descanso como cuidas tu entrenamiento y tu alimentación.",
+  "fuentes_intro": [
+    2
+  ],
+  "aviso": "Guía educativa para adultos. No sustituye una consulta médica, un diagnóstico ni un tratamiento.",
+  "pasos": [
+    {
+      "titulo": "Deja la pantalla",
+      "texto": "Al menos 30 minutos antes de acostarte, pon la alarma, silencia avisos y deja el celular fuera de alcance.",
+      "fuentes": [
+        1,
+        4
+      ]
+    },
+    {
+      "titulo": "Anota lo pendiente",
+      "texto": "Escribe en papel lo que te preocupa y el primer paso que puedes dar mañana. Deja la lista para entonces.",
+      "fuentes": [
+        4
+      ]
+    },
+    {
+      "titulo": "Prepara tu habitación",
+      "texto": "Baja la luz, reduce el ruido y busca una temperatura fresca. Acuéstate cuando sientas sueño.",
+      "fuentes": [
+        3,
+        4,
+        9
+      ]
+    }
+  ],
+  "audio": {
+    "titulo": "Marea baja",
+    "archivo": "marea-baja.mp3",
+    "duracion_segundos": 300,
+    "descripcion": "Instrumental sin voz. Si te relaja, ponla a volumen bajo y apaga la pantalla. Se detiene sola al final.",
+    "fuentes": [
+      4,
+      7
+    ]
+  },
+  "temas": [
+    {
+      "id": "horas",
+      "titulo": "¿Cuánto necesito dormir?",
+      "parrafos": [
+        "Los CDC orientan según la edad. De 18 a 60 años, procura dormir al menos 7 horas al día. De 61 a 64 años, la referencia es de 7 a 9 horas. A partir de los 65, de 7 a 8 horas.",
+        "También importa cómo te sientes al despertar. Pasar ocho horas en la cama no siempre significa dormir ocho horas. Si te despiertas muchas veces o te cuesta mantenerte alerta durante el día, conviene prestar atención."
+      ],
+      "accion": "Si te levantas a las 6:00 a. m., acostarte a las 10:00 p. m. deja ocho horas disponibles. Empieza a desconectarte a las 9:30 p. m. Ajusta el ejemplo a tu horario.",
+      "fuentes": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "ejercicio",
+      "titulo": "¿Cómo me recupero después de entrenar?",
+      "parrafos": [
+        "Durante el sueño profundo, el organismo libera una hormona que participa en la reparación de células y tejidos, incluidos los músculos. Dormir bien también favorece la atención y el aprendizaje que necesitas al practicar un movimiento.",
+        "La relación va en ambos sentidos. Moverte con regularidad puede ayudarte a dormir mejor. Si una sesión intensa justo antes de acostarte te deja demasiado activo, prueba hacerla más temprano y reserva la última hora para relajarte."
+      ],
+      "accion": "Si mañana entrenas temprano, deja la ropa y la botella de agua listas. Al planificar la alarma, reserva también tiempo suficiente para dormir.",
+      "fuentes": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "alimentacion",
+      "titulo": "¿Qué relación hay entre el sueño y el hambre?",
+      "parrafos": [
+        "Dormir poco puede aumentar el apetito al alterar señales que regulan el hambre y la saciedad. Si después de una mala noche sientes más hambre de lo habitual, el descanso puede ser parte de la explicación.",
+        "Una cena muy abundante cerca de acostarte puede dificultar el sueño. Si llegas tarde con hambre, puedes elegir una merienda ligera como un guineo pequeño o un yogur natural si lo toleras. Evita usar alcohol para dormir. Puede darte sueño al principio y hacer que te despiertes más tarde."
+      ],
+      "accion": "Si entrenas de noche, revisa «Mi dieta» con tiempo. Deja lista tu cena y busca un horario que te permita comer con calma sin llegar a la cama con mucha hambre o pesadez.",
+      "fuentes": [
+        2,
+        3,
+        9
+      ]
+    },
+    {
+      "id": "estres",
+      "titulo": "Estoy cansado, pero sigo pensando en todo",
+      "parrafos": [
+        "El estrés puede mantenerte alerta cuando ya quieres dormir. Al día siguiente, el cansancio puede hacer más difícil manejar las emociones y resolver problemas. Así, una preocupación de hoy puede sentirse más pesada mañana.",
+        "Prueba escribir una preocupación concreta y una acción pequeña. Por ejemplo, «Me preocupa la reunión. Mañana, después del desayuno, reviso mis notas». Luego deja el papel a un lado, relaja los hombros y respira despacio, sin forzar."
+      ],
+      "accion": "Si sigues despierto y te frustras, levántate y lee algo tranquilo con luz tenue. Vuelve a la cama cuando tengas sueño. No necesitas vigilar el reloj.",
+      "fuentes": [
+        1,
+        2,
+        4,
+        9
+      ]
+    },
+    {
+      "id": "celular",
+      "titulo": "¿Por qué me desvelo con el celular?",
+      "parrafos": [
+        "La luz brillante de la pantalla puede enviar al cerebro una señal de alerta. Además, los mensajes pueden interrumpir el descanso y un video tras otro puede ir quitándote tiempo de sueño.",
+        "Los CDC aconsejan apagar los dispositivos al menos 30 minutos antes de dormir. Si todavía te cuesta desconectarte, prueba una hora sin pantallas. Bajar el brillo deja intactas las notificaciones y la tentación de seguir mirando."
+      ],
+      "accion": "Consulta tu rutina y tu menú antes de esa pausa. Si usas el celular como alarma, activa «No molestar», permite las llamadas importantes y déjalo lejos de la almohada.",
+      "fuentes": [
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "infusiones",
+      "titulo": "¿Me ayuda un té antes de dormir?",
+      "parrafos": [
+        "Una bebida tibia puede ser una forma agradable de cerrar el día. Revisa la etiqueta. El té verde y el negro suelen contener cafeína, igual que el café y muchas bebidas energéticas. Los efectos de la cafeína pueden durar hasta ocho horas y varían entre personas.",
+        "Si te gusta la manzanilla, una infusión sin cafeína puede formar parte de tu rutina. La investigación disponible no demuestra que trate el insomnio. También puedes elegir agua tibia.",
+        "La manzanilla puede provocar reacciones alérgicas, especialmente si tienes alergia a plantas como la ambrosía o las margaritas. Se han descrito interacciones con la warfarina y podría interactuar con sedantes. Si tomas medicamentos, estás embarazada o amamantando, consulta antes de usarla con un profesional de salud."
+      ],
+      "accion": "Si te acuestas a las 10:00 p. m. y te cuesta dormir, prueba tomar el último café a las 2:00 p. m. o antes. Observa cómo te sientes. Ajusta la hora según tu sensibilidad.",
+      "fuentes": [
+        3,
+        4,
+        5,
+        6,
+        11
+      ]
+    },
+    {
+      "id": "musica",
+      "titulo": "¿Qué música puedo escuchar para relajarme?",
+      "parrafos": [
+        "Una revisión de Cochrane encontró que escuchar música probablemente mejora la calidad del sueño que perciben los adultos con síntomas de insomnio. Hay más incertidumbre sobre cuánto tardan en dormirse o cuántas veces despiertan.",
+        "Elige algo que te resulte tranquilo, como piano suave o una instrumental sin cambios bruscos. Si la letra te hace cantar o te mantiene atento, prueba una pieza sin voz. Si prefieres el silencio, también está bien."
+      ],
+      "accion": "Deja la pista lista antes de apartar el celular. Usa volumen bajo, evita la reproducción continua y apaga la pantalla. Los cinco minutos de «Marea baja» son una pausa opcional, sin una meta de tiempo para dormirte.",
+      "fuentes": [
+        4,
+        7
+      ]
+    },
+    {
+      "id": "habitos",
+      "titulo": "¿Qué puedo hacer desde que me levanto?",
+      "parrafos": [
+        "Intenta levantarte y acostarte a horas parecidas, también los fines de semana. Durante el día, busca un rato al aire libre y mantente activo. Si te cuesta dormir por la noche, prueba acortar la siesta a 20 minutos o menos y hacerla temprano en la tarde.",
+        "Si trabajas de noche, adapta la rutina al momento en que duermes. Oscurece la habitación y avisa en casa cuándo necesitas silencio. Si tomas café, procura reservarlo para el inicio del turno."
+      ],
+      "accion": "Elige un solo cambio que puedas repetir varios días. Al despertar, pregúntate si te sientes descansado y cómo está tu energía durante el día.",
+      "fuentes": [
+        1,
+        3
+      ]
+    }
+  ],
+  "fuentes": [
+    {
+      "id": 1,
+      "entidad": "CDC",
+      "titulo": "Cuánto dormir según la edad y cómo reconocer un buen descanso",
+      "url": "https://www.cdc.gov/sleep/about/",
+      "idioma": "en"
+    },
+    {
+      "id": 2,
+      "entidad": "NHLBI · NIH",
+      "titulo": "Cómo el sueño afecta la salud",
+      "url": "https://www.nhlbi.nih.gov/es/health/sleep-deprivation/health-effects",
+      "idioma": "es"
+    },
+    {
+      "id": 3,
+      "entidad": "NHLBI · NIH",
+      "titulo": "Hábitos de sueño saludable",
+      "url": "https://www.nhlbi.nih.gov/es/health/sleep-deprivation/healthy-sleep-habits",
+      "idioma": "es"
+    },
+    {
+      "id": 4,
+      "entidad": "NHS",
+      "titulo": "Estrategias para relajarse y manejar las preocupaciones",
+      "url": "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/how-to-fall-asleep-faster-and-sleep-better/",
+      "idioma": "en"
+    },
+    {
+      "id": 5,
+      "entidad": "MedlinePlus · NLM",
+      "titulo": "Cafeína en bebidas y alimentos",
+      "url": "https://medlineplus.gov/spanish/caffeine.html",
+      "idioma": "es"
+    },
+    {
+      "id": 6,
+      "entidad": "NCCIH · NIH",
+      "titulo": "Manzanilla, evidencia y seguridad",
+      "url": "https://www.nccih.nih.gov/health/chamomile",
+      "idioma": "en"
+    },
+    {
+      "id": 7,
+      "entidad": "Cochrane",
+      "titulo": "Música para el insomnio en adultos · Revisión sistemática de 2022",
+      "url": "https://www.cochrane.org/es/evidence/CD010459_music-insomnia-adults",
+      "idioma": "es"
+    },
+    {
+      "id": 8,
+      "entidad": "NHLBI · NIH",
+      "titulo": "Síntomas de la apnea del sueño",
+      "url": "https://www.nhlbi.nih.gov/es/salud/apnea-del-sueno/sintomas",
+      "idioma": "es"
+    },
+    {
+      "id": 9,
+      "entidad": "NHLBI · NIH",
+      "titulo": "Insomnio y opciones de tratamiento",
+      "url": "https://www.nhlbi.nih.gov/es/salud/insomnio/tratamiento",
+      "idioma": "es"
+    },
+    {
+      "id": 10,
+      "entidad": "NHTSA",
+      "titulo": "La somnolencia al volante",
+      "url": "https://www.nhtsa.gov/es/conducir-de-forma-riesgosa/manejar-sonoliento",
+      "idioma": "es"
+    },
+    {
+      "id": 11,
+      "entidad": "FDA",
+      "titulo": "Cafeína en el té verde y el té negro",
+      "url": "https://www.fda.gov/consumers/articulos-para-el-consumidor-en-espanol/al-grano-cuanta-cafeina-es-demasiada",
+      "idioma": "es"
+    }
+  ],
+  "consulta": {
+    "titulo": "Cuándo buscar ayuda",
+    "parrafos": [
+      "Habla con un profesional de salud si te cuesta dormir con frecuencia, si el cansancio afecta tu vida diaria o si sigues con mucho sueño pese a haber dormido suficientes horas.",
+      "Si alguien nota que roncas fuerte con frecuencia, haces pausas al respirar o jadeas mientras duermes, pide una evaluación médica. Estos signos pueden aparecer en la apnea del sueño.",
+      "Si tienes sueño, no conduzcas. Si ya estás al volante, detente en un lugar seguro."
+    ],
+    "fuentes": [
+      1,
+      8,
+      9,
+      10
+    ]
+  }
+}
