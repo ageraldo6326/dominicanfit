@@ -26,6 +26,14 @@ php artisan migrate --force
 php artisan config:cache
 ```
 
+Para probar el transporte sin crear una cuenta ni modificar `users`, ejecuta:
+
+```bash
+php artisan mail:test destinatario-controlado@example.com
+```
+
+El comando valida el destinatario, envía un correo diagnóstico y devuelve un error claro si falla SMTP. En desarrollo, con `MAIL_MAILER=log`, el mensaje queda en los logs; en un entorno con Brevo configurado, comprueba la recepción real, el remitente y el asunto `Prueba de correo · DominicanFit`.
+
 El proyecto envía inicialmente de forma síncrona; no depende de un trabajador de cola. Verifica con un destinatario controlado que el remitente, el asunto, el enlace firmado HTTPS y el acceso posterior al dashboard sean correctos. Si se habilita una cola más adelante, documenta y supervisa sus reintentos antes de cambiar el modo de envío.
 
 ## Comprobaciones previas
