@@ -77,3 +77,12 @@ test('sitemap y robots solo anuncian urls publicas', function () {
         ->assertSee('Sitemap: '.rtrim(config('app.url'), '/').'/sitemap.xml')
         ->assertSee('Disallow: /dashboard');
 });
+
+test('sitemap y robots usan cache publica sin cookies', function () {
+    foreach ([route('sitemap'), route('robots')] as $url) {
+        $response = $this->withoutVite()->get($url);
+
+        $response->assertOk()->assertHeader('Cache-Control', 'max-age=3600, public');
+        expect($response->headers->has('Set-Cookie'))->toBeFalse();
+    }
+});

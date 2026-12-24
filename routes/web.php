@@ -6,8 +6,13 @@ use App\Livewire\Diets;
 use App\Livewire\Sleep;
 use App\Livewire\WeeklyRoutines;
 use App\Support\DominicanFit\GuiaPublica;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Livewire\Volt\Volt;
 
 Route::get('/', function () {
@@ -19,6 +24,14 @@ Route::view('privacidad', 'dominicanfit.publico.privacidad')->name('privacidad')
 Route::get('guias', [PublicGuideController::class, 'index'])->name('guides.index');
 Route::get('guias/{slug}', [PublicGuideController::class, 'show'])->name('guides.show');
 
+$staticPublicMiddleware = [
+    AddQueuedCookiesToResponse::class,
+    EncryptCookies::class,
+    ShareErrorsFromSession::class,
+    StartSession::class,
+    VerifyCsrfToken::class,
+];
+
 Route::get('sitemap.xml', function () {
     return response()->view('sitemap', [
         'urls' => collect([
@@ -28,14 +41,15 @@ Route::get('sitemap.xml', function () {
         ])->merge(collect(GuiaPublica::publicadas())->map(fn (array $guide): array => [
             'loc' => route('guides.show', $guide['slug']),
         ]))->values(),
-    ])->header('Content-Type', 'application/xml; charset=UTF-8');
-})->name('sitemap');
+    ])->header('Content-Type', 'application/xml; charset=UTF-8')
+        ->header('Cache-Control', 'public, max-age=3600');
+})->withoutMiddleware($staticPublicMiddleware)->name('sitemap');
 
 Route::get('robots.txt', function () {
     return response("User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /progreso\nDisallow: /resumen\nDisallow: /calendario\nDisallow: /historial\nDisallow: /rutinas\nDisallow: /mi-dieta\nDisallow: /mi-descanso\nDisallow: /settings\nSitemap: ".rtrim(config('app.url'), '/')."/sitemap.xml\n", 200, [
         'Content-Type' => 'text/plain; charset=UTF-8',
-    ]);
-})->name('robots');
+    ])->header('Cache-Control', 'public, max-age=3600');
+})->withoutMiddleware($staticPublicMiddleware)->name('robots');
 
 Route::get('dashboard', Dashboard::class)
     ->middleware(['auth'])
