@@ -510,3 +510,20 @@
 - Medios: WebP `200 image/webp`; audio `206 audio/mpeg` con `Content-Range` y `Content-Length` verificados mediante prueba HTTP de aplicación.
 - Los casos S1-01–S1-14 fueron contrastados con las pruebas automatizadas y el contrato nuevo; teclado, zoom, dimensiones renderizadas y dispositivo físico quedan pendientes de navegador/dispositivo real.
 - No se ejecutaron migraciones, no se modificaron planes ni se hizo commit, push o despliegue.
+
+## SEO-01 · Portada y guías públicas de fitness
+
+- [x] Actualizar title, descripción, H1 y navegación de la portada; conservar «Tu cuerpo, tu progreso.», demo, FAQ, autenticación y anclajes existentes.
+- [x] Crear índice `/guias` y diez guías públicas versionadas, con slugs permitidos, contenido inicial en HTML, enlaces entre guías, fuentes oficiales y advertencias editoriales.
+- [x] Centralizar el title del layout público y añadir canónicas, Open Graph, JSON-LD de Article/BreadcrumbList, migas visibles y `lang="es-DO"`.
+- [x] Generar `/sitemap.xml` desde las guías publicadas y `/robots.txt` con sitemap absoluto; mantener áreas privadas fuera del sitemap y login/registro con `noindex, follow`.
+- [x] Agregar pruebas de portada, índice, diez guías, 404, sitemap, robots, H1 único y metadatos; no crear CMS, migraciones ni dependencias.
+- [ ] Tras publicación autorizada, verificar Search Console, canónica elegida, indexabilidad, HTML procesado y rendimiento de campo; no se solicitó indexación en esta tarea.
+
+### Verificación SEO-01
+
+- Pruebas focalizadas: `php artisan test --compact tests/Feature/PublicGuideTest.php tests/Feature/DominicanFitPublicoTest.php` — 14 pruebas, 164 aserciones, correctas.
+- Suite completa: `php artisan test --compact` — 113 pruebas, 533 aserciones, correctas.
+- HTTP local: portada, índice, guía, sitemap y robots devolvieron 200; slug desconocido devolvió 404; cada vista comprobada tuvo un H1.
+- Pint correcto, `git diff --check` correcto y `npm.cmd run build` correcto fuera del sandbox. Persisten advertencias preexistentes de fuentes Manrope no resueltas y chunk JS vacío.
+- No se ejecutaron migraciones, commit, push, despliegue ni solicitudes de indexación.

@@ -1,25 +1,24 @@
 @extends('dominicanfit.publico.base')
-@section('title', 'Tu cuerpo, tu progreso')
+@section('title', 'Rutinas de ejercicio y alimentación dominicana | DominicanFit')
 @section('body-class', 'dfp-landing')
 @section('head')
-    <meta name="description" content="Lleva el control de tu acondicionamiento físico con DominicanFit: registra tus ejercicios, alimentación, sueño y composición corporal para entender tu progreso.">
-    <meta name="keywords" content="acondicionamiento físico, seguimiento de composición corporal, ejercicios, alimentación saludable, sueño, hábitos saludables, progreso fitness">
+    <meta name="description" content="Organiza tus rutinas, explora menús con alimentos dominicanos y compara tus avances. Descubre cómo entrenar, comer mejor y cuidar tu descanso.">
     <link rel="canonical" href="{{ route('home') }}">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#0A0F1B">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="es_DO">
     <meta property="og:site_name" content="DominicanFit">
-    <meta property="og:title" content="Controla tu acondicionamiento físico | DominicanFit">
-    <meta property="og:description" content="Una forma clara de seguir tu progreso a través de ejercicios, alimentación, sueño y composición corporal.">
+    <meta property="og:title" content="Rutinas de ejercicio y alimentación dominicana | DominicanFit">
+    <meta property="og:description" content="Organiza tus rutinas, explora menús con alimentos dominicanos y compara tus avances.">
     <meta property="og:url" content="{{ route('home') }}">
     <meta property="og:image" content="{{ asset('images/og/dominicanfit-og.png') }}">
     <meta property="og:image:width" content="1732">
     <meta property="og:image:height" content="908">
     <meta property="og:image:alt" content="DominicanFit: seguimiento de ejercicios, alimentación, sueño y composición corporal">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Controla tu acondicionamiento físico | DominicanFit">
-    <meta name="twitter:description" content="Sigue tus ejercicios, alimentación, sueño y composición corporal desde un solo lugar.">
+    <meta name="twitter:title" content="Rutinas de ejercicio y alimentación dominicana | DominicanFit">
+    <meta name="twitter:description" content="Organiza tus rutinas, explora menús con alimentos dominicanos y compara tus avances.">
     <meta name="twitter:image" content="{{ asset('images/og/dominicanfit-og.png') }}">
     @php
         $structuredData = [
@@ -45,6 +44,7 @@
         <nav class="dfp-nav items-center" aria-label="Navegación principal">
             <a href="#inicio" aria-current="page">Inicio</a>
             <a href="#como-funciona">Cómo funciona</a>
+            <a href="{{ route('guides.index') }}">Guías</a>
             <a href="#preguntas">Preguntas frecuentes</a>
         </nav>
         <div class="dfp-actions flex items-center">
@@ -64,6 +64,7 @@
     <nav id="df-mobile-navigation" class="dfp-mobile-nav" aria-label="Navegación móvil" x-cloak x-show="menuOpen" x-transition.opacity x-on:click="menuOpen = false">
         <a href="#inicio">Inicio</a>
         <a href="#como-funciona">Cómo funciona</a>
+        <a href="{{ route('guides.index') }}">Guías</a>
         <a href="#preguntas">Preguntas frecuentes</a>
         @guest
             <a href="{{ route('login') }}">Iniciar sesión</a>
@@ -79,7 +80,8 @@
             </figure>
             <div class="dfp-copy">
                 <div class="dfp-label">DominicanFit / acondicionamiento</div>
-                <h1 id="dfp-head">Tu cuerpo,<br><em>tu progreso.</em></h1>
+                <p class="dfp-hero-tagline">Tu cuerpo, tu progreso.</p>
+                <h1 id="dfp-head">Rutinas de ejercicio y alimentación para tus metas</h1>
                 <p>Organiza tus rutinas, disfruta un menú con sabor dominicano y sigue tu progreso en un solo lugar.</p>
                 <div class="dfp-buttons flex items-center">
                     @auth
@@ -94,6 +96,17 @@
                     <a class="dfp-btn dfp-outline" href="#como-funciona">Ver cómo funciona</a>
                 </div>
                 <a class="dfp-privacy-note" href="{{ route('privacidad') }}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg><span>Tus datos son confidenciales</span></a>
+            </div>
+        </div>
+    </section>
+    <section class="dfp-guides-entry" aria-labelledby="guides-entry-title">
+        <div class="dfp-wrap">
+            <div class="dfp-section-heading"><div class="dfp-label">Orientación práctica</div><h2 id="guides-entry-title">¿Qué quieres lograr?</h2><p>Lee una guía completa sin registrarte y luego decide si quieres llevar tus propios registros en DominicanFit.</p></div>
+            <div class="dfp-guide-links">
+                <a href="{{ route('guides.show', 'como-bajar-de-peso') }}"><strong>Bajar de peso</strong><span>Hábitos, comidas y seguimiento sin promesas rápidas.</span></a>
+                <a href="{{ route('guides.show', 'como-aumentar-masa-muscular') }}"><strong>Ganar músculo</strong><span>Fuerza, alimentación y descanso para empezar.</span></a>
+                <a href="{{ route('guides.show', 'rutina-de-ejercicios-en-casa') }}"><strong>Entrenar en casa</strong><span>Rutinas accesibles con o sin equipo.</span></a>
+                <a href="{{ route('guides.show', 'como-dormir-mejor') }}"><strong>Dormir mejor</strong><span>Una rutina nocturna y un registro de siete noches.</span></a>
             </div>
         </div>
     </section>
