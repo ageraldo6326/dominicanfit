@@ -52,10 +52,10 @@ Route::get('robots.txt', function () {
 })->withoutMiddleware($staticPublicMiddleware)->name('robots');
 
 Route::get('dashboard', Dashboard::class)
-    ->middleware(['auth'])
+    ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
     Volt::route('progreso', 'bodycomposition')->name('progreso');

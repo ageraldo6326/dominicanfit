@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 new #[Layout('layouts.dominicanfit')] class extends Component
 {
@@ -194,6 +195,7 @@ new #[Layout('layouts.dominicanfit')] class extends Component
     public function updateProfileInformation(): void
     {
         $user = Auth::user();
+        $this->email = strtolower(trim($this->email));
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -245,6 +247,16 @@ new #[Layout('layouts.dominicanfit')] class extends Component
             'height_cm' => $heightCm,
             'weight_unit' => $validated['weightUnit'],
         ]);
+
+        if ($user->wasChanged('email')) {
+            try {
+                $user->sendEmailVerificationNotification();
+                Session::flash('status', 'verification-link-sent');
+            } catch (TransportExceptionInterface $exception) {
+                report($exception);
+                Session::flash('verification-send-failed', 'Tu correo cambió, pero no pudimos enviar la verificación. Intenta reenviarla en unos minutos.');
+            }
+        }
 
         $this->dispatch('profile-updated', name: $user->name);
     }

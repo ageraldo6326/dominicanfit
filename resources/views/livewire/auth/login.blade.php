@@ -24,6 +24,8 @@ new #[Layout('components.layouts.auth-public')] class extends Component {
      */
     public function login(): void
     {
+        $this->email = strtolower(trim($this->email));
+
         $this->validate();
 
         $this->ensureIsNotRateLimited();
@@ -39,7 +41,12 @@ new #[Layout('components.layouts.auth-public')] class extends Component {
         RateLimiter::clear($this->throttleKey());
         Session::regenerate();
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        $this->redirectIntended(
+            default: Auth::user()->hasVerifiedEmail()
+                ? route('dashboard', absolute: false)
+                : route('verification.notice', absolute: false),
+            navigate: true,
+        );
     }
 
     /**

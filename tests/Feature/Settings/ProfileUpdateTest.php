@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Volt;
 
@@ -137,6 +139,26 @@ test('email verification status is unchanged when email address is unchanged', f
     $response->assertHasNoErrors();
 
     expect($user->refresh()->email_verified_at)->not->toBeNull();
+});
+
+test('changing the email clears verification and sends a new verification email', function () {
+    Notification::fake();
+    $user = User::factory()->create(['email' => 'old@example.com']);
+
+    $this->actingAs($user);
+
+    Volt::test('settings.profile')
+        ->set('name', $user->name)
+        ->set('email', ' NEW@EXAMPLE.COM ')
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors();
+
+    $user->refresh();
+
+    expect($user->email)->toBe('new@example.com')
+        ->and($user->email_verified_at)->toBeNull();
+
+    Notification::assertSentTo($user, VerifyEmail::class);
 });
 
 test('user can delete their account', function () {

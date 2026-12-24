@@ -7,8 +7,12 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -45,6 +49,18 @@ new #[Layout('components.layouts.auth-public')] class extends Component {
      */
     public function register(): void
     {
+        $registrationKey = 'registration:'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($registrationKey, 10)) {
+            $seconds = RateLimiter::availableIn($registrationKey);
+
+            throw ValidationException::withMessages([
+                'email' => "Has alcanzado el límite de registros. Intenta de nuevo en {$seconds} segundos.",
+            ]);
+        }
+
+        $this->email = strtolower(trim($this->email));
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'alpha_dash', 'min:3', 'max:40', 'unique:' . User::class],
@@ -99,11 +115,22 @@ new #[Layout('components.layouts.auth-public')] class extends Component {
             return $user;
         });
 
-        event(new Registered($user));
+        RateLimiter::hit($registrationKey, 3600);
+
+        try {
+            event(new Registered($user));
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+            Auth::login($user);
+            Session::flash('verification-send-failed', 'Tu cuenta se creó, pero no pudimos enviar el correo. Intenta reenviarlo en unos minutos.');
+            $this->redirect(route('verification.notice', absolute: false), navigate: true);
+
+            return;
+        }
 
         Auth::login($user);
 
-        $this->redirect(route('dashboard', absolute: false), navigate: true);
+        $this->redirect(route('verification.notice', absolute: false), navigate: true);
     }
 }; ?>
 
