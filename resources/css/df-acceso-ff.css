@@ -44,6 +44,8 @@
 .dfa .auth-box .reveal:focus-visible{outline-offset:-3px}
 .dfa .auth-box:has([aria-invalid=true]){border-color:var(--error)}
 .dfa .field-error,.dfa .auth-error{color:var(--error);margin-top:8px;font-size:.9rem}
+.dfa .auth-field-help{color:var(--muted);margin:-2px 0 8px;font-size:.84rem;line-height:1.4}
+.dfa .field-error a{display:inline;min-height:0;color:var(--violet);font-weight:750;text-decoration:underline;text-underline-offset:3px}
 .dfa .auth-options{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;font-size:.9rem;margin-block:10px 15px}
 .dfa .auth-options label{min-height:48px;display:inline-flex;align-items:center;gap:9px;cursor:pointer}
 .dfa .auth-options input{width:19px;height:19px;border-radius:5px;accent-color:var(--violet);margin:0;cursor:pointer}
