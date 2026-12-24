@@ -487,3 +487,81 @@
         display: flex;
     }
 }
+
+/* Public guide headers match the landing actions and keep them on one row. */
+.dfp-guides .dfp-header .dfp-landing-header,
+.dfp-guide-page .dfp-header .dfp-landing-header {
+    display: flex !important;
+    align-items: center;
+    flex-wrap: nowrap !important;
+    min-width: 0;
+    min-height: clamp(4rem, min(5.4vw, 8vh), 5.5rem);
+    gap: clamp(.75rem, 1.7vw, 1.5rem);
+}
+
+.dfp-guides .dfp-header .dfp-landing-header > .dfp-brand,
+.dfp-guide-page .dfp-header .dfp-landing-header > .dfp-brand {
+    flex: 0 0 auto;
+}
+
+.dfp-guides .dfp-header .dfp-landing-header > .dfp-nav,
+.dfp-guide-page .dfp-header .dfp-landing-header > .dfp-nav {
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: center;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.dfp-guides .dfp-header .dfp-landing-header > .dfp-actions,
+.dfp-guide-page .dfp-header .dfp-landing-header > .dfp-actions {
+    flex: 0 0 auto;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.dfp-guides .dfp-header .dfp-textlink,
+.dfp-guide-page .dfp-header .dfp-textlink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 12px;
+    background: #9700FF;
+    color: #FFFFFF;
+    font-weight: 800;
+}
+
+.dfp-guides .dfp-header .dfp-textlink:hover,
+.dfp-guide-page .dfp-header .dfp-textlink:hover {
+    background: #A51AFF;
+    color: #FFFFFF;
+}
+
+.dfp-guides .dfp-header .dfp-btn,
+.dfp-guide-page .dfp-header .dfp-btn {
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 12px;
+    background: var(--df-action);
+    color: var(--df-bg);
+    font-weight: 800;
+    box-shadow: none;
+}
+
+@media (max-width: 740px) {
+    .dfp-guides .dfp-header .dfp-landing-header,
+    .dfp-guide-page .dfp-header .dfp-landing-header {
+        min-height: 68px;
+    }
+
+    .dfp-guides .dfp-header .dfp-textlink,
+    .dfp-guide-page .dfp-header .dfp-textlink,
+    .dfp-guides .dfp-header .dfp-btn,
+    .dfp-guide-page .dfp-header .dfp-btn {
+        min-height: 48px;
+        padding-inline: 14px;
+        font-size: 14px;
+    }
+}
