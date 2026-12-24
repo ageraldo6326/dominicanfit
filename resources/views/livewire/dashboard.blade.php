@@ -9,6 +9,15 @@
             <span class="hidden rounded-full border border-df-border px-3 py-1 text-xs font-bold text-df-muted sm:inline-flex">Zona horaria local</span>
         </header>
 
+        @if ($profileIncomplete)
+            <section class="rounded-[22px] border-2 border-df-action/30 bg-df-background p-5 shadow-df-panel sm:p-6" aria-labelledby="complete-profile-title">
+                <p class="text-sm font-bold text-df-action">Un paso opcional</p>
+                <h2 id="complete-profile-title" class="mt-1 text-xl font-extrabold">Completa tu perfil</h2>
+                <p class="mt-1 max-w-2xl text-sm text-df-muted">Agrega tus datos físicos para personalizar tus rutinas y las estimaciones de progreso.</p>
+                <a href="{{ route('settings.profile') }}" wire:navigate class="mt-4 inline-flex min-h-12 items-center justify-center rounded-xl bg-df-action px-5 py-3 font-extrabold text-df-on-action">Completar perfil</a>
+            </section>
+        @endif
+
         @if (! $routine && ! $usesWeeklyAssignments)
             <section class="rounded-[28px] border border-df-border bg-white p-6 shadow-df-panel sm:p-8">
                 <p class="text-sm font-bold text-df-action">Tu siguiente paso</p>

@@ -99,7 +99,7 @@ class DominicanFitPublicoTest extends TestCase
             ->assertSee(route('privacidad'));
     }
 
-    public function test_el_registro_conserva_todos_los_campos_y_usa_la_envoltura_futuristic(): void
+    public function test_el_registro_muestra_solo_los_datos_iniciales_y_usa_la_envoltura_futuristic(): void
     {
         $this->withoutVite()
             ->get(route('register'))
@@ -107,16 +107,15 @@ class DominicanFitPublicoTest extends TestCase
             ->assertSee('class="dfa register"', false)
             ->assertSeeText('Crea tu cuenta')
             ->assertSeeText('Datos de acceso')
-            ->assertSeeText('Datos de tu perfil')
             ->assertSee('name="name"', false)
             ->assertSee('name="username"', false)
             ->assertSee('name="email"', false)
             ->assertSee('name="password_confirmation"', false)
-            ->assertSee('name="displayName"', false)
-            ->assertSee('name="birthDate"', false)
-            ->assertSee('name="weightUnit"', false)
-            ->assertSee('name="heightFeet"', false)
-            ->assertSee('name="heightInches"', false)
+            ->assertDontSee('name="displayName"', false)
+            ->assertDontSee('name="birthDate"', false)
+            ->assertDontSee('name="weightUnit"', false)
+            ->assertDontSee('name="heightFeet"', false)
+            ->assertDontSee('name="heightInches"', false)
             ->assertSee('class="auth-primary"', false)
             ->assertSee(route('privacidad'));
     }

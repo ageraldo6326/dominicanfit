@@ -18,6 +18,15 @@ test('authenticated users can visit the dashboard', function () {
     $response->assertStatus(200)->assertSeeText('Salir');
 });
 
+test('the dashboard suggests completing an incomplete profile', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get('/dashboard')
+        ->assertOk()
+        ->assertSeeText('Completa tu perfil')
+        ->assertSee('href="'.route('settings.profile').'"', false);
+});
+
 test('the dashboard shows the authenticated user’s current routine day', function () {
     $this->travelTo('2026-12-11 16:00:00');
     $user = User::factory()->create();

@@ -18,12 +18,6 @@ test('new users can register', function () {
         ->set('name', 'Test User')
         ->set('username', 'test_user')
         ->set('email', 'test@example.com')
-        ->set('displayName', 'Test Fitness')
-        ->set('birthDate', '1986-01-15')
-        ->set('sex', 'M')
-        ->set('weightUnit', 'kg')
-        ->set('heightFeet', '5')
-        ->set('heightInches', '10')
         ->set('password', 'password')
         ->set('password_confirmation', 'password')
         ->call('register');
@@ -40,10 +34,23 @@ test('new users can register', function () {
 
     Notification::assertSentTo($user, VerifyEmail::class);
 
-    expect($user->profile->display_name)->toBe('Test Fitness')
-        ->and($user->profile->sex)->toBe('M')
-        ->and($user->profile->weight_unit)->toBe('kg')
-        ->and((float) $user->profile->height_cm)->toBe(177.8);
+    expect($user->profile->display_name)->toBe('Test User')
+        ->and($user->profile->sex)->toBeNull()
+        ->and($user->profile->height_cm)->toBeNull();
+});
+
+test('registration only renders the initial account fields', function () {
+    $response = $this->get('/register');
+
+    $response->assertOk()
+        ->assertSee('Nombre completo')
+        ->assertSee('Nombre de usuario')
+        ->assertSee('Correo electrónico')
+        ->assertSee('Confirmar contraseña')
+        ->assertDontSee('Nombre para mostrar')
+        ->assertDontSee('Fecha de nacimiento')
+        ->assertDontSee('Unidad de peso')
+        ->assertDontSee('Estatura');
 });
 
 test('registration normalizes the email before checking uniqueness', function () {
@@ -55,8 +62,6 @@ test('registration normalizes the email before checking uniqueness', function ()
         ->set('name', 'Test User')
         ->set('username', 'test_user')
         ->set('email', ' EXISTING@EXAMPLE.COM ')
-        ->set('displayName', 'Test Fitness')
-        ->set('weightUnit', 'kg')
         ->set('password', 'password')
         ->set('password_confirmation', 'password')
         ->call('register');

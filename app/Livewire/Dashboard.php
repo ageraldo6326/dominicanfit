@@ -15,6 +15,7 @@ class Dashboard extends Component
     public function render(): View
     {
         $user = auth()->user();
+        $profile = $user->profile;
         $planner = app(DietPlanner::class);
         $today = CarbonImmutable::now('America/Santo_Domingo')->startOfDay();
         $weekday = $today->dayOfWeekIso;
@@ -65,6 +66,10 @@ class Dashboard extends Component
             'dayLabel' => $weekdayLabel,
             'explicitRest' => $explicitRest,
             'usesWeeklyAssignments' => $usesWeeklyAssignments,
+            'profileIncomplete' => $profile === null
+                || $profile->birth_date === null
+                || $profile->sex === null
+                || $profile->height_cm === null,
         ]);
     }
 }
