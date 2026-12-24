@@ -2,7 +2,7 @@
 @section('title', 'Rutinas de ejercicio y alimentación dominicana | DominicanFit')
 @section('body-class', 'dfp-landing')
 @section('head')
-    <meta name="description" content="Organiza tus rutinas, explora menús con alimentos dominicanos y compara tus avances. Descubre cómo entrenar, comer mejor y cuidar tu descanso.">
+    <meta name="description" content="Crea tu cuenta gratis en DominicanFit, organiza tus rutinas, explora menús con alimentos dominicanos y compara tus avances.">
     <link rel="canonical" href="{{ route('home') }}">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#0A0F1B">
@@ -10,7 +10,7 @@
     <meta property="og:locale" content="es_DO">
     <meta property="og:site_name" content="DominicanFit">
     <meta property="og:title" content="Rutinas de ejercicio y alimentación dominicana | DominicanFit">
-    <meta property="og:description" content="Organiza tus rutinas, explora menús con alimentos dominicanos y compara tus avances.">
+    <meta property="og:description" content="Crea tu cuenta gratis en DominicanFit, organiza tus rutinas, explora menús con alimentos dominicanos y compara tus avances.">
     <meta property="og:url" content="{{ route('home') }}">
     <meta property="og:image" content="{{ asset('images/og/dominicanfit-og.png') }}">
     <meta property="og:image:width" content="1732">
@@ -18,7 +18,7 @@
     <meta property="og:image:alt" content="DominicanFit: seguimiento de ejercicios, alimentación, sueño y composición corporal">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Rutinas de ejercicio y alimentación dominicana | DominicanFit">
-    <meta name="twitter:description" content="Organiza tus rutinas, explora menús con alimentos dominicanos y compara tus avances.">
+    <meta name="twitter:description" content="Crea tu cuenta gratis en DominicanFit, organiza tus rutinas, explora menús con alimentos dominicanos y compara tus avances.">
     <meta name="twitter:image" content="{{ asset('images/og/dominicanfit-og.png') }}">
     @php
         $structuredData = [
@@ -89,13 +89,14 @@
                 <a class="dfp-btn dfp-primary" href="{{ Route::has('dashboard') ? route('dashboard') : url('/dashboard') }}">Ir a mi panel</a>
             @else
                 @if(Route::has('register'))
-                        <a href="{{ route('register') }}" class="dfp-btn dfp-primary">Crear mi cuenta</a>
+                        <a href="{{ route('register') }}" class="dfp-btn dfp-primary">Crear mi cuenta gratis</a>
                     @else
                         <a class="dfp-btn dfp-login-button" href="{{ route('login') }}">Iniciar sesión</a>
                     @endif
             @endauth
                     <a class="dfp-btn dfp-outline" href="#como-funciona">Ver cómo funciona</a>
                 </div>
+                <p class="dfp-free-signup">Empieza gratis y organiza tu progreso a tu ritmo.</p>
                 <a class="dfp-privacy-note" href="{{ route('privacidad') }}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg><span>Tus datos son confidenciales</span></a>
             </div>
         </div>
