@@ -13,7 +13,12 @@ test('email verification screen can be rendered', function () {
 
     $response = $this->actingAs($user)->get('/verify-email');
 
-    $response->assertStatus(200);
+    $response->assertStatus(200)
+        ->assertSee('data-df-theme="futuristic"', false)
+        ->assertSeeText('Revisa tu correo')
+        ->assertSeeText('Reenviar correo')
+        ->assertSeeText('Cerrar sesión')
+        ->assertDontSeeText('Log out');
 });
 
 test('pending users can resend one verification email from the notice', function () {
