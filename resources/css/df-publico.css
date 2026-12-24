@@ -242,6 +242,165 @@
     .dfp-privacy-intro h1 em{display:inline-block;max-width:100%}
     .dfp-privacy-intro p,.dfp-privacy-card p{overflow-wrap:anywhere;word-break:normal}
 }
+
+/* FF-06.1.2 · La portada y su biblioteca comparten la misma superficie visual. */
+.dfp-landing .dfp-guides-entry,
+.dfp-guides,
+.dfp-guide-page {
+    --df-bg: #0A0F1B;
+    --df-surface: #151C2B;
+    --df-text: #F8FAFF;
+    --df-muted: #ACB4C8;
+    --df-lavender: #B399FF;
+    --df-action: #CEFA1A;
+    background: var(--df-bg);
+    color: var(--df-text);
+    color-scheme: dark;
+}
+
+.dfp-landing .dfp-guides-entry {
+    border-top: 1px solid #ffffff12;
+    background: #0D1422;
+}
+
+.dfp-landing .dfp-guides-entry .dfp-section-heading h2,
+.dfp-guides .dfp-guides-hero h1,
+.dfp-guide-page .dfp-guide-article h1,
+.dfp-guides .dfp-guide-groups h2,
+.dfp-guide-page .dfp-related h2,
+.dfp-guide-page .dfp-guide-content h2,
+.dfp-guide-page .dfp-guide-content h3 {
+    color: var(--df-text);
+}
+
+.dfp-landing .dfp-guides-entry .dfp-section-heading p,
+.dfp-guides .dfp-guides-hero p,
+.dfp-guide-page .dfp-guide-summary,
+.dfp-guide-page .dfp-guide-meta,
+.dfp-guide-page .dfp-guide-content p,
+.dfp-guide-page .dfp-guide-content li {
+    color: var(--df-muted);
+}
+
+.dfp-landing .dfp-guide-links a,
+.dfp-guides .dfp-guide-card {
+    border-color: #ffffff18;
+    background: var(--df-surface);
+    color: var(--df-text);
+    box-shadow: none;
+}
+
+.dfp-landing .dfp-guide-links a span,
+.dfp-guides .dfp-guide-card p {
+    color: var(--df-muted);
+}
+
+.dfp-landing .dfp-guide-links a:hover,
+.dfp-guides .dfp-guide-card:hover {
+    border-color: #B399FF;
+    background: #1B2437;
+    transform: translateY(-2px);
+}
+
+.dfp-guides .dfp-guides-main,
+.dfp-guide-page .dfp-guide-main {
+    padding-top: clamp(48px, 8vw, 96px);
+}
+
+.dfp-guides .dfp-header,
+.dfp-guide-page .dfp-header {
+    background: #0A0F1BF2;
+    border-color: #ffffff12;
+    backdrop-filter: blur(18px);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.dfp-guides .dfp-brand,
+.dfp-guide-page .dfp-brand {
+    color: var(--df-text);
+}
+
+.dfp-guides .dfp-brand b,
+.dfp-guide-page .dfp-brand b,
+.dfp-guides .dfp-nav a:hover,
+.dfp-guide-page .dfp-nav a:hover,
+.dfp-guides .dfp-breadcrumbs a,
+.dfp-guide-page .dfp-breadcrumbs a,
+.dfp-guides .dfp-guide-card span,
+.dfp-guide-page .dfp-guide-sources a {
+    color: var(--df-lavender);
+}
+
+.dfp-guides .dfp-nav,
+.dfp-guide-page .dfp-nav,
+.dfp-guides .dfp-breadcrumbs,
+.dfp-guide-page .dfp-breadcrumbs {
+    color: var(--df-muted);
+}
+
+.dfp-guides .dfp-guide-card b {
+    color: var(--df-action);
+}
+
+.dfp-guide-page .dfp-guide-article header,
+.dfp-guide-page .dfp-guide-content section {
+    border-color: #ffffff1f;
+}
+
+.dfp-guide-page .dfp-guide-content th,
+.dfp-guide-page .dfp-guide-content td {
+    border-color: #ffffff1f;
+}
+
+.dfp-guide-page .dfp-guide-content th {
+    background: #211A3B;
+    color: var(--df-text);
+}
+
+.dfp-guide-page .dfp-guide-sources {
+    background: var(--df-surface);
+    border: 1px solid #ffffff18;
+}
+
+.dfp-guides .dfp-footer,
+.dfp-guide-page .dfp-footer {
+    border-top: 1px solid #ffffff14;
+    color: var(--df-muted);
+}
+
+.dfp-guides .dfp-footer a,
+.dfp-guide-page .dfp-footer a {
+    color: var(--df-lavender);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dfp-landing .dfp-guide-links a:hover,
+    .dfp-guides .dfp-guide-card:hover {
+        transform: translateY(-2px);
+    }
+}
+
+@media (max-width: 740px) {
+    .dfp-guides .dfp-guides-main,
+    .dfp-guide-page .dfp-guide-main {
+        padding-top: 34px;
+    }
+
+    .dfp-guides .dfp-header .dfp-actions,
+    .dfp-guide-page .dfp-header .dfp-actions {
+        gap: 8px;
+    }
+
+    .dfp-guides .dfp-header .dfp-btn,
+    .dfp-guide-page .dfp-header .dfp-btn {
+        min-height: 48px;
+        padding-inline: 14px;
+        background: var(--df-action);
+        color: var(--df-bg);
+    }
+}
 .dfp-landing .dfp-landing-header,.dfp-privacy .dfp-landing-header{display:flex!important;align-items:center;flex-wrap:nowrap!important;min-width:0;min-height:clamp(4rem,min(5.4vw,8vh),5.5rem);gap:clamp(.75rem,1.7vw,1.5rem)}
 .dfp-landing .dfp-landing-header>.dfp-brand,.dfp-privacy .dfp-landing-header>.dfp-brand{flex:0 0 auto;font-size:clamp(.95rem,1.6vw,1.4rem);letter-spacing:-.06em}
 .dfp-landing .dfp-landing-header>.dfp-brand img,.dfp-privacy .dfp-landing-header>.dfp-brand img{width:clamp(1.8rem,2.7vw,2.4rem);height:auto}
@@ -263,4 +422,68 @@
 @media(max-width:370px){
     .dfp-landing .dfp-header .dfp-btn,.dfp-privacy .dfp-header .dfp-btn,.dfp-landing .dfp-header .dfp-textlink,.dfp-privacy .dfp-header .dfp-textlink{padding-inline:clamp(.55rem,2.8vw,.8rem);font-size:clamp(.66rem,3.2vw,.78rem)}
     .dfp-landing .dfp-buttons .dfp-btn{min-width:0;padding-inline:clamp(.55rem,3vw,.8rem);font-size:clamp(.72rem,3.5vw,.875rem)}
+}
+
+/* Shared public header: the native details menu works without Livewire or custom JavaScript. */
+.dfp-menu-details {
+    display: none;
+    position: relative;
+}
+
+.dfp-menu-details > summary {
+    list-style: none;
+}
+
+.dfp-menu-details > summary::-webkit-details-marker {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .dfp-menu-details {
+        display: block;
+    }
+
+    .dfp-menu-details .dfp-mobile-nav {
+        display: none;
+        position: absolute;
+        z-index: 30;
+        top: calc(100% + 12px);
+        right: 0;
+        width: min(320px, calc(100vw - 32px));
+        padding: 8px 16px 16px;
+        border: 1px solid #ffffff12;
+        border-radius: 14px;
+        background: var(--df-bg, #0A0F1B);
+        box-shadow: 0 18px 42px #0008;
+    }
+
+    .dfp-menu-details[open] .dfp-mobile-nav {
+        display: grid;
+        gap: 4px;
+    }
+
+    .dfp-menu-details .dfp-mobile-nav a {
+        min-height: 48px;
+        padding: 14px 8px;
+        border-bottom: 1px solid #ffffff12;
+        color: var(--df-text, #F8FAFF);
+        font-weight: 800;
+    }
+}
+
+@media (max-width: 740px) {
+    .dfp-guides .dfp-header .dfp-landing-header,
+    .dfp-guide-page .dfp-header .dfp-landing-header {
+        justify-content: space-between;
+    }
+
+    .dfp-guides .dfp-header .dfp-nav,
+    .dfp-guide-page .dfp-header .dfp-nav {
+        display: none;
+    }
+
+    .dfp-guides .dfp-header .dfp-actions,
+    .dfp-guide-page .dfp-header .dfp-actions {
+        display: flex;
+    }
 }

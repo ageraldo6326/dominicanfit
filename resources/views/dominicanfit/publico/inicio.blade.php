@@ -37,8 +37,9 @@
     </script>
 @endsection
 @section('content')
-<div id="inicio" x-data="{ menuOpen: false, demo: 'rutinas' }" x-on:keydown.escape.window="menuOpen = false; $nextTick(() => $refs.menuButton.focus())" class="dfp-landing-shell">
-<header class="dfp-header">
+<div id="inicio" x-data="{ demo: 'rutinas' }" class="dfp-landing-shell">
+@include('dominicanfit.publico.landing-header')
+{{--
     <div class="dfp-wrap dfp-landing-header">
         @include('dominicanfit.publico.marca')
         <nav class="dfp-nav items-center" aria-label="Navegación principal">
@@ -70,7 +71,7 @@
             <a href="{{ route('login') }}">Iniciar sesión</a>
         @endguest
     </nav>
-</header>
+--}}
 <main>
     <section class="dfp-hero" aria-labelledby="dfp-head">
         <div class="dfp-wrap dfp-landing-hero">
@@ -181,11 +182,6 @@
         </div>
     </section>
 </main>
-<footer class="dfp-footer">
-    <div class="dfp-wrap flex items-center justify-between">
-        <div><p class="dfp-footer-kicker">DominicanFit</p><p>Tu cuerpo, tu progreso.</p></div>
-        <div class="dfp-footer-links"><a href="#inicio">Volver al inicio</a><a href="{{ route('login') }}">Iniciar sesión</a><a href="{{ route('privacidad') }}">Privacidad</a></div>
-    </div>
-</footer>
+@include('dominicanfit.publico.landing-footer')
 </div>
 @endsection
