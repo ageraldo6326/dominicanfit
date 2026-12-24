@@ -46,6 +46,8 @@ new #[Layout('components.layouts.auth-public')] class extends Component {
             'username' => ['required', 'string', 'alpha_dash', 'min:3', 'max:40', 'unique:' . User::class],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'username.alpha_dash' => 'El nombre de usuario solo puede contener letras, números, guiones y guiones bajos.',
         ]);
 
         $validated['password'] = Hash::make($validated['password']);

@@ -71,3 +71,16 @@ test('registration normalizes the email before checking uniqueness', function ()
     expect(User::where('email', 'existing@example.com')->count())->toBe(1);
     Notification::assertNothingSent();
 });
+
+test('registration shows a Spanish message for an invalid username format', function () {
+    $response = Volt::test('auth.register')
+        ->set('name', 'Test User')
+        ->set('username', 'usuario invalido')
+        ->set('email', 'test@example.com')
+        ->set('password', 'password')
+        ->set('password_confirmation', 'password')
+        ->call('register');
+
+    $response->assertHasErrors(['username' => 'alpha_dash']);
+    expect($response->errors()->first('username'))->toBe('El nombre de usuario solo puede contener letras, números, guiones y guiones bajos.');
+});
