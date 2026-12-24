@@ -1,4 +1,5 @@
 @extends('dominicanfit.publico.base')
+@section('include-livewire', 'false')
 @section('title', $guide['title'])
 @section('body-class', 'dfp-guide-page')
 @section('head')

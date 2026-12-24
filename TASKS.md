@@ -525,5 +525,7 @@
 - Pruebas focalizadas: `php artisan test --compact tests/Feature/PublicGuideTest.php tests/Feature/DominicanFitPublicoTest.php` — 14 pruebas, 164 aserciones, correctas.
 - Suite completa: `php artisan test --compact` — 113 pruebas, 533 aserciones, correctas.
 - HTTP local: portada, índice, guía, sitemap y robots devolvieron 200; slug desconocido devolvió 404; cada vista comprobada tuvo un H1.
+- Auditoría posterior aplicada localmente: redirect `www` al host canónico configurable, BreadcrumbList en `/guias`, cabeceras `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y HSTS bajo HTTPS, y caché pública controlada sin `Set-Cookie` en las guías.
+- Sigue siendo necesario configurar en el proveedor el certificado y redirect 301 de `www.dominicanfit.com` si ese host no acepta HTTPS, además de validar Search Console y Core Web Vitals después de publicar.
 - Pint correcto, `git diff --check` correcto y `npm.cmd run build` correcto fuera del sandbox. Persisten advertencias preexistentes de fuentes Manrope no resueltas y chunk JS vacío.
 - No se ejecutaron migraciones, commit, push, despliegue ni solicitudes de indexación.

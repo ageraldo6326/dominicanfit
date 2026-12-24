@@ -54,6 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'canonical_host' => env('APP_CANONICAL_HOST', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

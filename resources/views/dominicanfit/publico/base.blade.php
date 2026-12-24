@@ -1,17 +1,24 @@
 <!doctype html>
 <html lang="es-DO">
 <head>
+    @php($includeLivewire = trim($__env->yieldContent('include-livewire', 'true')) !== 'false')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @if ($includeLivewire)
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+    @endif
     <title>@yield('title')</title>
     @yield('head')
     <link rel="icon" href="{{ asset('dominicanfit/acceso/marca.svg') }}">
     @vite('resources/css/app.css')
-    @livewireStyles
+    @if ($includeLivewire)
+        @livewireStyles
+    @endif
 </head>
 <body class="dfp @yield('body-class')">
     @yield('content')
-    @livewireScripts
+    @if ($includeLivewire)
+        @livewireScripts
+    @endif
 </body>
 </html>

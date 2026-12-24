@@ -19,6 +19,34 @@ test('la portada y el indice exponen el nuevo recorrido editorial', function () 
         ->assertSeeText('Dormir mejor');
 });
 
+test('el indice de guias declara sus migas en json ld', function () {
+    $this->withoutVite()->get(route('guides.index'))
+        ->assertOk()
+        ->assertSee('application/ld+json', false)
+        ->assertSee('BreadcrumbList', false)
+        ->assertSee(route('guides.index'), false);
+});
+
+test('las guias publicas usan cache controlada y no crean cookies de sesion', function () {
+    $response = $this->withoutVite()->get(route('guides.index'));
+
+    $response->assertOk()->assertHeader('Cache-Control', 'max-age=0, public, s-maxage=600, stale-while-revalidate=60');
+    expect($response->headers->has('Set-Cookie'))->toBeFalse();
+});
+
+test('las respuestas web incluyen cabeceras de seguridad', function () {
+    $this->withoutVite()->get(route('home'))
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+        ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+});
+
+test('el host www redirige al host canonico', function () {
+    $this->withoutVite()
+        ->get('http://www.localhost/guias')
+        ->assertRedirect('http://localhost/guias');
+});
+
 test('cada guía publicada tiene html inicial, seo y schema', function () {
     foreach (GuiaPublica::publicadas() as $guide) {
         $response = $this->withoutVite()->get(route('guides.show', $guide['slug']));

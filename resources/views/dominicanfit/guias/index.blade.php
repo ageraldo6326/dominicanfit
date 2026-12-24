@@ -1,4 +1,5 @@
 @extends('dominicanfit.publico.base')
+@section('include-livewire', 'false')
 @section('title', 'Guías de ejercicio, alimentación y descanso | DominicanFit')
 @section('body-class', 'dfp-guides')
 @section('head')
@@ -8,6 +9,8 @@
     <meta name="theme-color" content="#0A0F1B">
     <meta property="og:type" content="website"><meta property="og:locale" content="es_DO"><meta property="og:site_name" content="DominicanFit">
     <meta property="og:title" content="Guías de ejercicio, alimentación y descanso | DominicanFit"><meta property="og:description" content="Elige una guía para bajar de peso, ganar músculo, entrenar en casa o dormir mejor."><meta property="og:url" content="{{ route('guides.index') }}"><meta property="og:image" content="{{ asset('images/og/dominicanfit-og.png') }}">
+    @php($breadcrumbs = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => route('home')], ['@type' => 'ListItem', 'position' => 2, 'name' => 'Guías', 'item' => route('guides.index')]]])
+    <script type="application/ld+json">@json($breadcrumbs)</script>
 @endsection
 @section('content')
 <div class="dfp-guides-shell">
