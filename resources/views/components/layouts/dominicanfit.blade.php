@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>{{ $title ?? 'DominicanFit' }}</title>
     <link rel="icon" href="{{ asset('dominicanfit/acceso/marca.svg') }}">
+    @include('partials.adsense')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
     @fluxAppearance

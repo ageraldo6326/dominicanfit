@@ -7,6 +7,7 @@
     <meta name="robots" content="noindex, follow">
     <title>{{ $title ?? 'Iniciar sesión' }} · DominicanFit</title>
     <link rel="icon" href="{{ asset('dominicanfit/acceso/marca.svg') }}">
+    @include('partials.adsense')
     @vite('resources/css/app.css')
     @livewireStyles
 </head>

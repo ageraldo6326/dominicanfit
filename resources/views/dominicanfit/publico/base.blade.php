@@ -10,6 +10,7 @@
     <title>@yield('title')</title>
     @yield('head')
     <link rel="icon" href="{{ asset('dominicanfit/acceso/marca.svg') }}">
+    @include('partials.adsense')
     @vite('resources/css/app.css')
     @if ($includeLivewire)
         @livewireStyles
